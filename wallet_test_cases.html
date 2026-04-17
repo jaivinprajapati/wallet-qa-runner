@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet Module — Functional Test Cases</title>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #c9d1d9;
+    --text-muted: #8b949e; --accent: #58a6ff; --green: #3fb950; --red: #f85149;
+    --orange: #d29922; --purple: #bc8cff; --tag-os: #1f6feb; --tag-code: #8957e5;
+    --tag-no-ref: #da3633; --tag-silent: #d29922; --tag-maps: #238636; --tag-critical: #f0883e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 24px; max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+  .summary-card .num { font-size: 32px; font-weight: 700; color: var(--accent); }
+  .summary-card .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .filter-btn { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; transition: all 0.15s; }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .filter-group { display: flex; align-items: center; gap: 8px; margin-right: 16px; }
+  .filter-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .section { margin-bottom: 16px; }
+  .section-header { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.15s; }
+  .section-header:hover { background: #1c2129; }
+  .section-header h2 { font-size: 16px; font-weight: 600; }
+  .section-header .count { background: var(--border); color: var(--text-muted); padding: 2px 10px; border-radius: 12px; font-size: 13px; }
+  .section-header .chevron { transition: transform 0.2s; font-size: 18px; color: var(--text-muted); }
+  .section-header.open .chevron { transform: rotate(90deg); }
+  .section-body { display: none; padding: 0 4px; }
+  .section-body.open { display: block; }
+  .tc-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; overflow: hidden; }
+  .tc-header { padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .tc-header:hover { background: #1c2129; }
+  .tc-id { font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .tc-id.os { color: var(--tag-os); }
+  .tc-id.code { color: var(--tag-code); }
+  .tc-title { flex: 1; font-size: 14px; }
+  .tc-tags { display: flex; gap: 6px; flex-shrink: 0; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .tag-os { background: rgba(31,111,235,0.15); color: var(--tag-os); }
+  .tag-code { background: rgba(137,87,229,0.15); color: var(--tag-code); }
+  .tag-no-ref { background: rgba(218,54,51,0.15); color: var(--tag-no-ref); }
+  .tag-silent { background: rgba(210,153,34,0.15); color: var(--tag-silent); }
+  .tag-maps { background: rgba(35,134,54,0.15); color: var(--tag-maps); }
+  .tc-card.checked { border-left: 3px solid var(--green); }
+  .tc-card.checked .tc-title { text-decoration: line-through; color: var(--text-muted); }
+  .tc-checkbox { width: 18px; height: 18px; min-width: 18px; border: 2px solid var(--border); border-radius: 4px; cursor: pointer; appearance: none; -webkit-appearance: none; background: transparent; margin-top: 1px; transition: all 0.15s; }
+  .tc-checkbox:checked { background: var(--green); border-color: var(--green); }
+  .tc-checkbox:checked::after { content: '\2713'; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; height: 100%; }
+  .tc-checkbox:hover { border-color: var(--accent); }
+  .tag-critical { background: rgba(240,136,62,0.2); color: var(--tag-critical); font-weight: 600; }
+  .tag-bug { background: rgba(248,81,73,0.25); color: var(--red); font-weight: 700; }
+  .tc-card.critical { border-left: 3px solid var(--tag-critical); }
+  .tc-card.has-bug { border-left: 3px solid var(--red); }
+  .tc-card.has-bug.critical { border-left: 3px solid var(--red); }
+  .bug-box { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+  .bug-box-title { font-size: 12px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .bug-box-severity { font-size: 11px; padding: 1px 6px; border-radius: 8px; font-weight: 600; margin-left: 8px; }
+  .sev-critical { background: rgba(248,81,73,0.3); color: #ff7b72; }
+  .sev-high { background: rgba(210,153,34,0.3); color: var(--orange); }
+  .sev-medium { background: rgba(137,87,229,0.3); color: var(--purple); }
+  .sev-low { background: rgba(139,148,158,0.3); color: var(--text-muted); }
+  .tc-body { display: none; padding: 0 16px 14px 16px; border-top: 1px solid var(--border); }
+  .tc-body.open { display: block; padding-top: 12px; }
+  .tc-field { margin-bottom: 10px; }
+  .tc-field-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .tc-field-value { font-size: 13px; white-space: pre-wrap; }
+  .tc-field-value ol { padding-left: 20px; }
+  .tc-field-value ol li { margin-bottom: 2px; }
+  .search-box { width: 100%; padding: 10px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; margin-bottom: 16px; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text-muted); }
+  .hidden { display: none !important; }
+  .dedupe-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .dedupe-table th, .dedupe-table td { padding: 8px 12px; border: 1px solid var(--border); font-size: 13px; text-align: left; }
+  .dedupe-table th { background: var(--card); color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
+  .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; padding: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+  .tab-btn { flex: 1; background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 14px 24px; cursor: pointer; font-size: 15px; font-weight: 700; border-radius: 8px; transition: all 0.15s; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .tab-btn:hover { color: var(--text); background: rgba(88,166,255,0.08); }
+  .tab-btn.active { color: #fff; background: var(--accent); border-color: var(--accent); box-shadow: 0 2px 8px rgba(88,166,255,0.25); }
+  .tab-btn .tab-count { background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .tab-btn:not(.active) .tab-count { background: var(--border); color: var(--text-muted); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .bug-card { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--red); border-radius: 8px; margin: 10px 0; overflow: hidden; }
+  .bug-card-header { padding: 14px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .bug-card-header:hover { background: #1c2129; }
+  .bug-id { font-weight: 700; font-size: 13px; color: var(--red); white-space: nowrap; min-width: 80px; }
+  .bug-title { flex: 1; font-size: 14px; font-weight: 500; }
+  .bug-meta { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .bug-card-body { display: none; padding: 0 16px 14px 16px; border-top: 1px solid var(--border); }
+  .bug-card-body.open { display: block; padding-top: 12px; }
+  .bug-source-api { background: rgba(31,111,235,0.15); color: var(--tag-os); }
+  .bug-source-manual { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .bug-source-code { background: rgba(137,87,229,0.15); color: var(--tag-code); }
+  .bug-group-header { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 24px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+  /* === wiom-seed injected styles === */
+  .seed-cta { font-size: 11px; padding: 3px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 500; margin-left: 4px; }
+  .seed-cta:hover { border-color: var(--accent); }
+  .seed-cta.seed-running { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .seed-cta.seed-ok { background: rgba(63,185,80,0.2); color: var(--green); border-color: var(--green); }
+  .seed-cta.seed-db { background: rgba(210,153,34,0.2); color: var(--orange); border-color: var(--orange); }
+  .seed-cta.seed-blocked { background: rgba(248,81,73,0.2); color: var(--red); border-color: var(--red); }
+  .seed-cta.seed-fail { background: rgba(248,81,73,0.2); color: var(--red); border-color: var(--red); }
+  .seed-cta.seed-none { background: rgba(139,148,158,0.15); color: var(--text-muted); border-color: var(--border); }
+  .seed-info-icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; font-size: 11px; font-weight: 700; margin-left: 4px; user-select: none; }
+  .seed-info-icon:hover { border-color: var(--accent); color: var(--text); }
+  .seed-class { font-size: 10px; padding: 2px 7px; border-radius: 9px; font-weight: 600; margin-left: 4px; letter-spacing: 0.3px; }
+  .seed-class-standard { background: rgba(88,166,255,0.12); color: var(--accent); }
+  .seed-class-ui-only { background: rgba(139,148,158,0.12); color: var(--text-muted); }
+  .seed-class-state-rotation { background: rgba(188,140,255,0.14); color: var(--purple); }
+  .seed-class-bug-blocked { background: rgba(248,81,73,0.14); color: var(--red); }
+  .seed-info-panel { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; }
+  .seed-summary { font-size: 12px; margin-bottom: 4px; color: var(--text); }
+  .seed-summary code { background: var(--bg); padding: 1px 6px; border-radius: 4px; color: var(--accent); }
+  .seed-bug-line, .seed-note-line { font-size: 12px; margin-bottom: 4px; color: var(--text-muted); }
+  .seed-bug-line b, .seed-note-line b { color: var(--text); }
+  .seed-steps { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .seed-step { border-left: 2px solid var(--border); padding: 6px 10px; border-radius: 4px; background: rgba(255,255,255,0.02); font-size: 12px; }
+  .seed-step-ok { border-left-color: var(--green); }
+  .seed-step-err { border-left-color: var(--red); }
+  .seed-step-tol { border-left-color: var(--orange); }
+  .seed-step-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .seed-step-icon { font-weight: 700; }
+  .seed-step-ok .seed-step-icon { color: var(--green); }
+  .seed-step-err .seed-step-icon { color: var(--red); }
+  .seed-step-tol .seed-step-icon { color: var(--orange); }
+  .seed-step-name { font-weight: 600; }
+  .seed-step-type { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: var(--border); color: var(--text-muted); text-transform: uppercase; }
+  .seed-step-status { color: var(--text-muted); font-size: 11px; margin-left: auto; }
+  .seed-step-detail { margin-top: 4px; padding-left: 20px; color: var(--text-muted); }
+  .seed-step-detail code { background: var(--bg); padding: 1px 4px; border-radius: 3px; font-size: 11px; }
+  .seed-step-response { margin-top: 4px; background: var(--bg); padding: 6px 8px; border-radius: 4px; font-size: 11px; white-space: pre-wrap; word-break: break-all; max-height: 140px; overflow-y: auto; color: var(--text); }
+  .seed-revert-tag { font-size: 10px; padding: 1px 5px; border-radius: 6px; background: rgba(210,153,34,0.2); color: var(--orange); margin-left: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Wallet Module — Functional Test Cases</h1>
+<p class="subtitle">Payment & Settlement OS v3.4 + Surface Contract v1.2 | Generated 2026-04-10 | Functional only, copy excluded</p>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('tc',this)">📋 Test Cases <span class="tab-count">114</span></button>
+  <button class="tab-btn" onclick="switchTab('bugs',this)">🐛 Bugs & Issues <span class="tab-count">52</span></button>
+  <button class="tab-btn" onclick="switchTab('flags',this)">🚩 Gaps from Existing System <span class="tab-count">5</span></button>
+</div>
+
+<div id="tab-tc" class="tab-content active">
+
+<div class="summary-grid">
+  <div class="summary-card"><div class="num" id="total-count">114</div><div class="label">Total TCs</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--tag-os)">65</div><div class="label">OS-Derived</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--tag-code)">49</div><div class="label">Code-Derived</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--tag-no-ref)">12</div><div class="label">No OS Ref</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--tag-silent)">13</div><div class="label">OS Silent</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--tag-maps)">16</div><div class="label">Maps to OS</div></div>
+</div>
+
+<input type="text" class="search-box" id="search" placeholder="Search test cases... (ID, title, or content)" oninput="filterAll()">
+
+<div class="filters">
+  <div class="filter-group">
+    <span class="filter-label">Source:</span>
+    <button class="filter-btn active" onclick="setFilter('source','all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('source','os',this)">OS-Derived</button>
+    <button class="filter-btn" onclick="setFilter('source','code',this)">Code-Derived</button>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Tag:</span>
+    <button class="filter-btn active" onclick="setFilter('tag','all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('tag','no-ref',this)">No OS Ref</button>
+    <button class="filter-btn" onclick="setFilter('tag','silent',this)">OS Silent</button>
+    <button class="filter-btn" onclick="setFilter('tag','maps',this)">Maps to OS</button>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Status:</span>
+    <button class="filter-btn active" onclick="setFilter('status','all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('status','critical',this)">Critical</button>
+    <button class="filter-btn" onclick="setFilter('status','bug',this)">Has Bug</button>
+  </div>
+</div>
+
+<div id="sections-container"></div>
+
+<div class="section" id="user-flows-section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2>User Flows (Manual Walkthrough)</h2>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="count">8</span>
+      <span class="chevron">&#9654;</span>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-1</span>
+        <span class="tc-title">First time opening wallet (new CSP)</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">Open app → tap Wallet from drawer → see wallet home for the first time → no bank account prompt → tap Add Bank → fill details → verify → come back to wallet home → see everything populated</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Is it obvious what to do first? Does the empty state guide you? After adding bank, does home feel complete?</div></div>
+      </div>
+    </div>
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-2</span>
+        <span class="tc-title">"Kitne paise hain?" (daily check-in)</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">Open Wallet Home → glance at balance → see last credit → see cycle summary → scroll down → see deposit card → see bank card → close</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Can you answer "kitne paise hain" within 2 seconds of opening? Is everything above the fold or do you have to scroll to find balance?</div></div>
+      </div>
+    </div>
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-3</span>
+        <span class="tc-title">Withdrawal (the primary action)</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">Open Wallet Home → read eligibility line → tap Withdraw → enter amount → use a quick amount button → review confirm sheet → confirm → see success → auto-return to home → verify balance updated</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Before tapping Withdraw, do you already know if it will work? Is the confirm sheet reassuring (shows where money goes)? After success, is the balance already updated when you land on home?</div></div>
+      </div>
+    </div>
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-4</span>
+        <span class="tc-title">"Kya kata?" (investigating a deduction)</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">Open Wallet Home → see balance lower than expected → tap View All (ledger) → scroll through entries → tap a CARRY_FEE entry to expand → see netbox_id and source → understand what it was → go back</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Can you find what was deducted and why without confusion? Does expanding an entry actually explain it? Or do you still need to call support?</div></div>
+      </div>
+    </div>
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-5</span>
+        <span class="tc-title">Deposit check ("mera device security wapas aya?")</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">Open Wallet Home → tap deposit card → see deposit detail → look for DEVICE_RETURN_CREDIT → see PENDING_SETTLEMENT tag → read collateral explainer → go back</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Is it clear that deposit money is NOT withdrawable? Does PENDING_SETTLEMENT make sense or is it confusing? Do you understand when you'll get it?</div></div>
+      </div>
+    </div>
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-6</span>
+        <span class="tc-title">Replace bank account</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">Open Wallet Home → tap bank card → see current account → tap Replace → fill new details → verify → see success message mentioning "purana hata diya" → go back → verify new account shown</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Is it clear the old account will be removed? After replace, is the new account immediately visible? Any moment of doubt about which account is active?</div></div>
+      </div>
+    </div>
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-7</span>
+        <span class="tc-title">Top up deposit from wallet</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">Open Wallet Home → tap Transfer to Deposit → enter amount → see "Deposit exit pe milega" info → confirm → see both balances update → go back</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Is the one-way nature clear before you confirm? After transfer, do both wallet and deposit balances make sense? Any fear of "where did my money go"?</div></div>
+      </div>
+    </div>
+    <div class="tc-card" style="border-left:3px solid var(--purple)">
+      <div class="tc-header" onclick="toggleTC(this)">
+        <span class="tc-id" style="color:var(--purple)">FLOW-8</span>
+        <span class="tc-title">Frozen wallet experience</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-field"><div class="tc-field-label">Journey</div><div class="tc-field-value">(Use debug panel to set FROZEN) → Open Wallet Home → see FROZEN badge → look for Withdraw button (should be absent) → read reason text → see "credits aate rahenge" → check if bank CTAs are still available → go back</div></div>
+        <div class="tc-field"><div class="tc-field-label">What to feel for</div><div class="tc-field-value">Do you panic? Does the reason text calm you down? Is it clear that money is still coming in even though you can't withdraw? Or does it feel like your account is dead?</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="dedupe-section">
+  <div class="section-header" onclick="toggleSection(this)">
+    <h2>Dedupe Log</h2>
+    <span class="chevron">&#9654;</span>
+  </div>
+  <div class="section-body">
+    <table class="dedupe-table">
+      <tr><th>Dropped TC-C</th><th>Merged Into</th><th>Reason</th></tr>
+      <tr><td>Withdraw validation: zero amount</td><td>TC-O-026</td><td>Same scenario</td></tr>
+      <tr><td>Withdraw validation: exceeds balance</td><td>TC-O-027</td><td>Same scenario</td></tr>
+      <tr><td>Transfer validation: exceeds balance</td><td>TC-O-032</td><td>Same scenario</td></tr>
+      <tr><td>Transfer validation: zero amount</td><td>TC-O-033</td><td>Same scenario</td></tr>
+      <tr><td>Admin cannot withdraw</td><td>TC-O-028</td><td>Same scenario</td></tr>
+      <tr><td>Admin cannot manage bank</td><td>TC-O-041</td><td>Same scenario</td></tr>
+      <tr><td>Bank ops blocked in SETTLING</td><td>TC-O-039</td><td>Same scenario</td></tr>
+      <tr><td>Bank ops blocked in CLOSED</td><td>TC-O-040</td><td>Same scenario</td></tr>
+      <tr><td>Deactivate success refreshes</td><td>TC-O-037</td><td>Merged interaction detail</td></tr>
+    </table>
+  </div>
+</div>
+
+</div><!-- /tab-tc -->
+
+<div id="tab-bugs" class="tab-content">
+  <p class="subtitle" style="margin-top:8px">All bugs & issues — automated API tests + code review + manual UI testing (Jaivin's observations).</p>
+  <div id="bugs-container"></div>
+</div>
+
+<div id="tab-flags" class="tab-content">
+  <div style="background:var(--card);border:1px solid var(--border);border-left:4px solid var(--tag-critical);border-radius:8px;padding:16px 20px;margin-bottom:20px">
+    <div style="font-size:13px;font-weight:700;color:var(--tag-critical);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Gaps Found from Existing System — Old App vs New CSP App</div>
+    <p style="font-size:13px;color:var(--text);line-height:1.6">These are items identified by comparing the old Partner App (Flutter v3.5.14) against the new CSP App + Payment OS v3.4. They're not bugs in the new implementation — they're <strong>capabilities or patterns that existed in the old system and are either missing, weakened, or unclear in the new one</strong>. Some may be intentional OS decisions; others may be genuine regressions that need review.</p>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:10px">Source analysis: <a href="https://jaivinprajapati.github.io/wallet-module-review/wallet_module_review.html" target="_blank" style="color:var(--accent)">wallet_module_review.html</a> — 3-lens review (Business Flags × NMR Code × UI Gap)</p>
+  </div>
+  <div id="flags-container"></div>
+</div>
+
+<script>
+const tcData = [
+  // === OS-Derived: Entity State ===
+  {id:"TC-O-001",title:"Wallet Home displays ACTIVE state correctly",source:"os",tag:"",category:"Entity State",section:"Wallet State",osRef:"PS §4.1, SC §1.1, SC §4.1",precondition:"Wallet state = ACTIVE",steps:["Open Wallet Home"],expected:"Wallet state badge shows ACTIVE (green). Balance visible. Withdrawal CTA visible (if all gates pass). No state reason or duration shown.",notes:"",critical:true},
+  {id:"TC-O-002",title:"Wallet Home displays HOLD state correctly",source:"os",tag:"",category:"Entity State",section:"Wallet State",osRef:"PS §4.1, SC §4.2",precondition:"Wallet state = HOLD",steps:["Open Wallet Home"],expected:"State badge shows HOLD (orange). Reason includes 'credits continue' reassurance. Duration since state_since shown. Withdraw CTA absent. Bank CTAs remain.",notes:"",critical:true},
+  {id:"TC-O-003",title:"Wallet Home displays FROZEN state correctly",source:"os",tag:"",category:"Entity State",section:"Wallet State",osRef:"PS §4.1, PS §4.3, SC §4.3",precondition:"Wallet state = FROZEN",steps:["Open Wallet Home"],expected:"State badge FROZEN (red). 'Credits aate rahenge' reassurance. Duration shown. Withdraw CTA absent. Transfer CTA absent. Bank CTAs remain.",notes:"Freeze blocks withdrawal, not accrual.",critical:true},
+  {id:"TC-O-004",title:"Wallet Home displays SETTLING state correctly",source:"os",tag:"",category:"Entity State",section:"Wallet State",osRef:"PS §4.1, PS §4.7, SC §4.4",precondition:"Wallet state = SETTLING",steps:["Open Wallet Home"],expected:"State badge SETTLING (red). ALL CTAs absent. Wallet Home read-only.",notes:"",critical:true},
+  {id:"TC-O-005",title:"Wallet Home displays CLOSED state correctly",source:"os",tag:"",category:"Entity State",section:"Wallet State",osRef:"PS §4.1, SC §4.5",precondition:"Wallet state = CLOSED",steps:["Open Wallet Home"],expected:"State badge CLOSED (gray). exit_financial_status shown (CLEAN/RESIDUAL_DUE/WRITTEN_OFF). ALL CTAs absent. Ledger accessible. Terminal.",notes:"",critical:true,bug:{severity:"high",description:"exit_financial_status returns null on CLOSED wallet. Per PS §4.7 and SC §1.1, every CLOSED wallet must carry exit_financial_status ∈ {CLEAN, RESIDUAL_DUE, WRITTEN_OFF}. The field is required because WalletHomeScreen.kt conditionally renders the final status block only when this field is present — null means the CSP sees an incomplete CLOSED screen with no indication of whether exit was clean, has residual due, or was written off. FLAG FOR SYSTEMATIC CHECK: the field needs to be tested end-to-end through a real Exit OS flow (EXIT_TRIGGER_SETTLEMENT → Tranche 1 → Tranche 2 → EXIT_COMPLETED) to confirm whether the field gets populated at any step. Current test was a manual state flip which bypasses Exit OS — so this may or may not be a bug in the happy path. Either way, the backend should guarantee this field is set whenever state=CLOSED."}},
+  {id:"TC-O-006",title:"Bank account ACTIVE state displays correctly",source:"os",tag:"",category:"Entity State",section:"Bank Account State",osRef:"PS §4.8, SC §1.4",precondition:"CSP has ACTIVE bank account",steps:["Navigate to Bank Account screen"],expected:"Shows bank_name, masked account (last 4), holder_name, ifsc, ACTIVE pill, created_at.",notes:""},
+  {id:"TC-O-007",title:"Bank account empty state (no account)",source:"os",tag:"",category:"Entity State",section:"Bank Account State",osRef:"PS §4.8, SC §1.4 empty state",precondition:"CSP has no bank account",steps:["Navigate to Bank Account screen"],expected:"Empty state message. 'Add Bank Account' CTA visible (Owner only).",notes:""},
+  {id:"TC-O-008",title:"Single active bank account invariant",source:"os",tag:"",category:"Entity State",section:"Bank Account State",osRef:"PS INV-PS-22, SC INV-S7",precondition:"CSP has ACTIVE account",steps:["Add a new bank account"],expected:"New = ACTIVE. Previous auto-deactivated (SUPERSEDED). Never 2 ACTIVE accounts.",notes:"",critical:true},
+
+  // === OS-Derived: Data Display ===
+  {id:"TC-O-009",title:"Wallet balance displayed correctly",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"PS §4.4, SC §1.1",precondition:"Non-zero balance",steps:["Open Wallet Home"],expected:"Balance is server-formatted (e.g., '₹12,640'). App does not compute or format.",notes:"INV-A1, INV-A2",critical:true},
+  {id:"TC-O-010",title:"Liability section displays when liability > 0",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"PS §5.2, SC §1.1, INV-PAY-06",precondition:"Liability > 0",steps:["Open Wallet Home"],expected:"Liability strip visible. Total + breakdown by type. Explainer present.",notes:"",critical:true},
+  {id:"TC-O-011",title:"Liability section hidden when liability = 0",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"PS §5.2",precondition:"Liability = 0",steps:["Open Wallet Home"],expected:"No liability strip.",notes:"",critical:true},
+  {id:"TC-O-012",title:"Withdrawal eligibility fields displayed",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"PS §4.5, SC §1.1, SC BA-0E.1",precondition:"Wallet ACTIVE",steps:["Open Wallet Home"],expected:"Shows: is today withdrawal day, remaining count, next withdrawal day. All 5 preconditions visible.",notes:"BA-0E.1 Hesitation",critical:true},
+  {id:"TC-O-013",title:"Current cycle summary displays correctly",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"CO §6.1, SC §1.1",precondition:"Cycle data available",steps:["Open Wallet Home"],expected:"Cycle label, base payout total+count, bonus total, bonus status badge.",notes:"INV-L4",bug:{severity:"low",description:"Cycle summary returns all zeros — base_payout_count: 0, bonus_total: ₹0. May be expected if no credits issued via Compensation OS yet, but combined with last_credit being null, suggests credit recording pipeline may not be connected."}},
+  {id:"TC-O-014",title:"Deposit summary on Wallet Home",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"PS §7.2, SC §1.1",precondition:"CSP has deposit",steps:["Open Wallet Home"],expected:"Deposit card: balance, devices count, pending settlement credit.",notes:""},
+  {id:"TC-O-015",title:"Bank account summary on Wallet Home",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"PS §4.8, SC §1.1",precondition:"ACTIVE bank account",steps:["Open Wallet Home"],expected:"Bank card: name, masked number, holder, ACTIVE state.",notes:""},
+  {id:"TC-O-016",title:"Last credit entry on Wallet Home",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"SC §1.1",precondition:"At least one credit received",steps:["Open Wallet Home"],expected:"Last credit: amount, entry_type, occurred_at, relative_time.",notes:"",bug:{severity:"high",description:"last_credit is always null on /wallet/home even after wallet has received credits and has ₹36,800 balance. CSP cannot see their last earning on the home screen."}},
+  {id:"TC-O-017",title:"Wallet and deposit as separate cards",source:"os",tag:"",category:"Data Point",section:"Wallet Home Data",osRef:"SC BA-0E.4, INV-B10",precondition:"Wallet Home loaded",steps:["Observe wallet and deposit areas"],expected:"Separate visual containers. Deposit has collateral explainer.",notes:"BA-0E.4 Wrong mental model",critical:true},
+
+  // === OS-Derived: Withdrawal ===
+  {id:"TC-O-018",title:"Successful withdrawal — happy path",source:"os",tag:"",category:"User Flow",section:"Withdrawal Flow",osRef:"PS §4.5, SC §1.5, INV-PS-17",precondition:"ACTIVE, bank exists, withdrawal day, count > 0, balance > 0",steps:["Open Wallet Home","Tap Withdraw","Enter valid amount","Tap Withdraw button","Review confirmation","Tap Confirm"],expected:"Outcome = COMPLETED. Balance reduced. Success screen shows amount, bank, new balance.",notes:"Atomic debit-execute-or-rollback",critical:true},
+  {id:"TC-O-019",title:"Withdrawal — bank failure rollback",source:"os",tag:"",category:"User Flow",section:"Withdrawal Flow",osRef:"PS §4.5, INV-W1, INV-W2",precondition:"Same as TC-O-018 but bank rejects",steps:["Complete withdrawal through confirm","Bank rejects"],expected:"Outcome = FAILED. Balance UNCHANGED. Failure reason shown. No automatic retry.",notes:"INV-W2, INV-W9",critical:true},
+  {id:"TC-O-020",title:"Withdrawal blocked — not withdrawal day",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS INV-PS-16, SC INV-W3",precondition:"Today not in P175",steps:["Open Wallet Home"],expected:"Withdraw CTA absent. Blocked reason visible. Next withdrawal day shown.",notes:"",critical:true},
+  {id:"TC-O-021",title:"Withdrawal blocked — daily limit reached",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS §5.1, SC INV-W4",precondition:"Today used = max",steps:["Open Wallet Home"],expected:"Withdraw CTA disabled/absent. Daily limit reason shown.",notes:"",critical:true,bug:{severity:"critical",description:"Daily withdrawal count is never tracked. withdrawals_today_used always returns 0 and withdrawals_today_remaining always returns 5, even after 3 successful withdrawals. daily_withdrawal_limits table is empty. P176 cap is not enforced — CSP can withdraw unlimited times per day."}},
+  {id:"TC-O-022",title:"Withdrawal blocked — no bank account",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS INV-PS-23, SC INV-W5",precondition:"No ACTIVE bank account",steps:["Open Wallet Home"],expected:"Withdraw CTA absent. Prompt to add bank account.",notes:"",critical:true},
+  {id:"TC-O-023",title:"Withdrawal blocked — wallet HOLD",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS §4.1, SC INV-W6",precondition:"Wallet = HOLD",steps:["Open Wallet Home"],expected:"Withdraw CTA absent. HOLD badge with reason. Credits continue.",notes:"",critical:true},
+  {id:"TC-O-024",title:"Withdrawal blocked — wallet FROZEN",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS §4.3, SC INV-W12",precondition:"Wallet = FROZEN",steps:["Open Wallet Home"],expected:"Withdraw CTA absent. FROZEN badge. 'Credits aate rahenge' visible. Accrual continues.",notes:"",critical:true},
+  {id:"TC-O-025",title:"Withdrawal blocked — zero balance",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS §4.5, SC INV-W7",precondition:"Balance = 0",steps:["Open Wallet Home"],expected:"Withdraw CTA absent/blocked. Insufficient balance reason.",notes:"",critical:true},
+  {id:"TC-O-026",title:"Withdrawal — amount zero/negative rejected",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS §5.1, SC §1.5 G6",precondition:"Withdraw flow open",steps:["Enter amount = 0 or negative"],expected:"Validation error. Cannot proceed. INVALID_AMOUNT.",notes:"",critical:true},
+  {id:"TC-O-027",title:"Withdrawal — amount exceeds balance rejected",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS §4.5, SC §1.5 G7",precondition:"Balance ₹5K, enter ₹6K",steps:["Enter amount exceeding balance"],expected:"Validation error: insufficient balance. Cannot proceed.",notes:"",critical:true},
+  {id:"TC-O-028",title:"Withdrawal — Owner only",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS INV-PS-24, SC INV-P1",precondition:"Logged in as Admin",steps:["Open Wallet Home"],expected:"Withdraw CTA absent. Info strip: 'Owner only.' Server: PERMISSION_DENIED.",notes:"INV-F6, INV-P7",critical:true},
+  {id:"TC-O-029",title:"No pending/queued withdrawal state ever",source:"os",tag:"",category:"Business Rule",section:"Withdrawal Flow",osRef:"PS §4.5, SC INV-F7",precondition:"—",steps:["Complete any withdrawal"],expected:"Only COMPLETED or FAILED. No 'pending', 'processing', 'initiated'.",notes:"",critical:true,bug:{severity:"critical",description:"Idempotency not enforced. Sending the same idempotency_key twice created TWO separate withdrawals (new withdrawal_id each time, balance deducted twice). Double-debit risk on network retry. INV-W11 violated."}},
+
+  // === OS-Derived: Transfer ===
+  {id:"TC-O-030",title:"Successful transfer wallet→deposit",source:"os",tag:"",category:"User Flow",section:"Transfer Flow",osRef:"PS §4.6, SC §1.8, INV-PS-19",precondition:"ACTIVE, balance > 0",steps:["Tap Transfer CTA","Enter amount","Confirm"],expected:"Wallet debited (NETBOX_SECURITY_DEDUCTION). Deposit credited (SECURITY_FROM_WALLET). Same correlation_id. Atomic.",notes:"INV-X1, INV-X4",critical:true},
+  {id:"TC-O-031",title:"Transfer blocked — wallet not ACTIVE",source:"os",tag:"",category:"Business Rule",section:"Transfer Flow",osRef:"PS INV-PS-20, SC INV-X2",precondition:"Wallet HOLD or FROZEN",steps:["Open Wallet Home"],expected:"Transfer CTA absent. Blocked in HOLD, FROZEN, SETTLING, CLOSED.",notes:"",critical:true},
+  {id:"TC-O-032",title:"Transfer blocked — insufficient balance",source:"os",tag:"",category:"Business Rule",section:"Transfer Flow",osRef:"PS §4.6, SC INV-X3",precondition:"Amount > balance",steps:["Enter amount exceeding balance"],expected:"Validation error. Cannot proceed.",notes:""},
+  {id:"TC-O-033",title:"Transfer — amount must be positive",source:"os",tag:"",category:"Business Rule",section:"Transfer Flow",osRef:"PS §4.6, SC INV-X3",precondition:"Transfer flow open",steps:["Enter amount = 0"],expected:"Validation error. Cannot proceed.",notes:""},
+  {id:"TC-O-034",title:"Transfer — Owner AND Admin allowed",source:"os",tag:"",category:"Business Rule",section:"Transfer Flow",osRef:"SC INV-P5, PC-3",precondition:"Admin logged in, ACTIVE",steps:["Open Wallet Home"],expected:"Transfer CTA visible and functional for Admin.",notes:"Exception: most wallet actions Owner-only",critical:true},
+
+  // === OS-Derived: Bank Account ===
+  {id:"TC-O-035",title:"Add bank — happy path (first account)",source:"os",tag:"",category:"User Flow",section:"Bank Account",osRef:"PS §4.8, SC §1.6",precondition:"No account, not SETTLING/CLOSED",steps:["Tap Add Bank","Fill all fields","Verify","Confirm"],expected:"Account ACTIVE + verified. BANK_ACCOUNT_ADDED emitted.",notes:"",critical:true,bug:{severity:"medium",description:"Bank-add and bank-deactivate require X-Idempotency-Key as HTTP header (not body field). App sends idempotency_key in request body for withdraw/transfer, but bank endpoints need it as a header. IdempotencyInterceptor may handle this — needs app-level verification."}},
+  {id:"TC-O-036",title:"Replace bank — supersedes existing",source:"os",tag:"",category:"User Flow",section:"Bank Account",osRef:"PS §4.8, INV-PS-22, SC §1.6",precondition:"Has ACTIVE account",steps:["Tap Replace","Fill new details","Verify"],expected:"New = ACTIVE. Previous = INACTIVE (SUPERSEDED). Atomic.",notes:"INV-S8",critical:true},
+  {id:"TC-O-037",title:"Deactivate bank — happy path",source:"os",tag:"",category:"User Flow",section:"Bank Account",osRef:"PS §4.8, SC §1.7",precondition:"Has ACTIVE account",steps:["Tap Deactivate","Review warning","Confirm"],expected:"State → INACTIVE (OWNER_DEACTIVATED). Withdrawal now blocked. Toast shown.",notes:"",critical:true},
+  {id:"TC-O-038",title:"Bank add — verification failure",source:"os",tag:"",category:"Edge Case",section:"Bank Account",osRef:"PS §4.8, SC §1.6",precondition:"Invalid bank details",steps:["Submit invalid details"],expected:"Error: VERIFICATION_FAILED / INVALID_IFSC / etc. Form stays open.",notes:"",critical:true},
+  {id:"TC-O-039",title:"Bank ops blocked in SETTLING",source:"os",tag:"",category:"Business Rule",section:"Bank Account",osRef:"SC §1.6 G2, SC §1.7 G2",precondition:"Wallet SETTLING",steps:["Navigate to Bank Account"],expected:"Replace/Deactivate CTAs absent. Message shown. Server: WALLET_IN_SETTLING_OR_CLOSED.",notes:"PC-2",critical:true,bug:{severity:"critical",description:"Bank add SUCCEEDS during SETTLING state. API returned 200 + new bank account created + old bank SUPERSEDED. OS/SC says bank ops must be blocked in SETTLING (PC-2 founder-confirmed). App CTAs correctly show unavailable, but server does not enforce the gate."}},
+  {id:"TC-O-040",title:"Bank ops blocked in CLOSED",source:"os",tag:"",category:"Business Rule",section:"Bank Account",osRef:"SC INV-S5",precondition:"Wallet CLOSED",steps:["Navigate to Bank Account"],expected:"All bank CTAs absent. 'Account closed' message.",notes:"",critical:true},
+  {id:"TC-O-041",title:"Bank ops — Owner only",source:"os",tag:"",category:"Business Rule",section:"Bank Account",osRef:"PS INV-PS-24, SC INV-P2/P3/P4",precondition:"Admin logged in",steps:["Navigate to Bank Account"],expected:"Add/Replace/Deactivate CTAs absent. Info strip. Read-only view available.",notes:"INV-P6 reads allowed",critical:true},
+
+  // === OS-Derived: Ledger ===
+  {id:"TC-O-042",title:"Ledger shows all 9 entry types",source:"os",tag:"",category:"Data Point",section:"Wallet Ledger",osRef:"PS §4.4, SC §1.2",precondition:"Entries of all types exist",steps:["Navigate to Ledger","Scroll through"],expected:"All 9 types render with correct direction, amount format, label, timestamp.",notes:"BA-0E.2",critical:true,bug:{severity:"medium",description:"Ledger entry type for withdrawals is WITHDRAWAL_DEBIT instead of WITHDRAWAL per OS §4.4. Label key txn.type.withdrawalDebit won't match OS-defined txn.type.withdrawal. DB ref table has both WITHDRAWAL and WITHDRAWAL_DEBIT — service uses WITHDRAWAL_DEBIT."}},
+  {id:"TC-O-043",title:"Ledger withdrawal entry shows outcome",source:"os",tag:"",category:"Data Point",section:"Wallet Ledger",osRef:"PS §4.5, SC §1.2",precondition:"WITHDRAWAL entry exists",steps:["Find WITHDRAWAL entry"],expected:"Outcome pill: COMPLETED (green) or FAILED (red). Bank display shown.",notes:""},
+  {id:"TC-O-044",title:"Ledger pagination",source:"os",tag:"",category:"User Flow",section:"Wallet Ledger",osRef:"SC §1.2",precondition:"> 20 entries",steps:["Scroll to bottom","Tap Load More"],expected:"Next page loads. Entries appended. has_more indicates more pages.",notes:"INV-A5",critical:true,bug:{severity:"critical",description:"SEVERE: Ledger is effectively broken. API default (no cursor) returns: (a) only 1 entry, AND (b) has_more=false. Because has_more is false, the app does NOT render the Load More CTA — so the user is permanently stuck seeing only 1 entry. DB has 15 entries but the CSP can only ever see the most recent one. SC §1.2 specifies page_size_default=20. Verified: manual curl with cursor=16 returns all 15 entries, so the data is there — the bug is in the default page fetch logic."}},
+  {id:"TC-O-045",title:"Ledger filtering",source:"os",tag:"",category:"User Flow",section:"Wallet Ledger",osRef:"SC §1.2",precondition:"Mixed entry types",steps:["Tap Credit filter","Tap Debit","Tap Withdraw","Tap All"],expected:"Each filter shows matching entries only. Counts update. A credit entry should NEVER appear in the debit filter and vice versa.",notes:"",critical:true,bug:{severity:"critical",description:"Filter is completely non-functional. The SAME entry (₹500 INTERVENTION_CREDIT, sequence 15) appears in ALL four filter tabs — All, Credit, Debit, AND Withdraw. A credit entry is showing up under Debit and Withdraw filters — this is logically impossible. The server ignores the filter parameter entirely and returns the latest entry regardless. Combined with TC-O-044 (default page size bug), the ledger is essentially unusable — CSPs cannot distinguish credits from debits or investigate specific transaction types."}},
+  {id:"TC-O-046",title:"Ledger date grouping",source:"os",tag:"",category:"Data Point",section:"Wallet Ledger",osRef:"SC §1.2",precondition:"Entries across dates",steps:["Navigate to Ledger"],expected:"Date group headers. Reverse chronological.",notes:""},
+
+  // === OS-Derived: Deposit ===
+  {id:"TC-O-047",title:"Deposit shows all 9 entry types",source:"os",tag:"",category:"Data Point",section:"Deposit Detail",osRef:"PS §7.2, SC §1.3",precondition:"Entries exist",steps:["Navigate to Deposit Detail"],expected:"All 9 deposit entry types render. Credits green, debits red.",notes:""},
+  {id:"TC-O-048",title:"Deposit entry cash_status pill",source:"os",tag:"",category:"Data Point",section:"Deposit Detail",osRef:"PS INV-PS-09, SC §1.3",precondition:"DEVICE_RETURN_CREDIT entry",steps:["Find return credit entry"],expected:"Cash status: PENDING_SETTLEMENT or SETTLED.",notes:"INV-D2",critical:true},
+  {id:"TC-O-049",title:"Deposit collateral explainer",source:"os",tag:"",category:"Data Point",section:"Deposit Detail",osRef:"SC BA-0E.4, INV-D4",precondition:"Deposit screen loaded",steps:["Navigate to Deposit Detail"],expected:"Permanent explainer: collateral, not withdrawable, settles at exit.",notes:"Critical BA-0E.4",critical:true,bug:{severity:"low",description:"Deposit explainer key returned is deposit.explainer.default instead of deposit.explainer.collateralOnly per Surface Contract. Wrong key may not resolve to the correct collateral explanation text."}},
+  {id:"TC-O-050",title:"Deposit device counts",source:"os",tag:"",category:"Data Point",section:"Deposit Detail",osRef:"SC §1.3",precondition:"Devices under custody",steps:["Navigate to Deposit Detail"],expected:"devices_issued count and return_pending count shown.",notes:""},
+
+  // === OS-Derived: Permission ===
+  {id:"TC-O-051",title:"Owner sees all CTAs when eligible",source:"os",tag:"",category:"Business Rule",section:"Permissions",osRef:"SC INV-P1 through INV-P5",precondition:"Owner, ACTIVE, bank, withdrawal day, balance > 0",steps:["Open Wallet Home"],expected:"Withdraw, Replace Bank, Deactivate Bank, Transfer CTAs all visible.",notes:"",bug:{severity:"high",description:"GET /wallet/bank-account returns permission_for_viewer.can_modify = false even for what appears to be the Owner (JWT has no role restrictions, cspId matches). If app uses this field to show/hide bank CTAs, Owner won't see them."}},
+  {id:"TC-O-052",title:"Admin sees read-only — no mutation CTAs",source:"os",tag:"",category:"Business Rule",section:"Permissions",osRef:"SC INV-P6, INV-F6",precondition:"Admin logged in",steps:["Open Wallet Home","Check Bank Account"],expected:"All reads work. Withdraw/bank CTAs absent. Transfer CTA visible (INV-P5). Info strips shown.",notes:"",critical:true},
+
+  // === OS-Derived: State Transitions ===
+  {id:"TC-O-053",title:"ACTIVE → HOLD on posture change",source:"os",tag:"",category:"Entity State",section:"State Transitions",osRef:"PS §4.2, SC INV-S2",precondition:"ACTIVE, COMP_POSTURE_CHANGED → FINANCIAL_HOLD",steps:["Observe before and after event"],expected:"Badge: ACTIVE → HOLD. Withdraw disappears. Credits continue.",notes:""},
+  {id:"TC-O-054",title:"HOLD → ACTIVE on posture recovery",source:"os",tag:"",category:"Entity State",section:"State Transitions",osRef:"PS §4.2, SC BA-EV.6",precondition:"HOLD, posture → FULL",steps:["Observe after event"],expected:"Badge: HOLD → ACTIVE. Withdraw reappears (if gates pass).",notes:""},
+  {id:"TC-O-055",title:"Any → SETTLING on exit trigger",source:"os",tag:"",category:"Entity State",section:"State Transitions",osRef:"PS §4.2, SC INV-S4",precondition:"EXIT_TRIGGER_SETTLEMENT (TRANCHE_1)",steps:["Observe after event"],expected:"State = SETTLING. All CTAs gone. Irreversible.",notes:""},
+  {id:"TC-O-056",title:"SETTLING → CLOSED on exit completion",source:"os",tag:"",category:"Entity State",section:"State Transitions",osRef:"PS §4.2, SC INV-S5",precondition:"SETTLING, EXIT_COMPLETED",steps:["Observe after event"],expected:"State = CLOSED. exit_financial_status shown. Terminal.",notes:""},
+
+  // === OS-Derived: Events ===
+  {id:"TC-O-057",title:"BASE_PAYOUT credit in ledger after event",source:"os",tag:"",category:"Edge Case",section:"Event Surfacing",osRef:"SC BA-EV.1, INV-PAY-12",precondition:"COMP_CONNECTION_CREDIT_ISSUED",steps:["Check ledger after event"],expected:"New BASE_PAYOUT entry. Balance refreshed. No push notification.",notes:""},
+  {id:"TC-O-058",title:"CARRY_FEE debit in ledger",source:"os",tag:"",category:"Edge Case",section:"Event Surfacing",osRef:"SC BA-EV.7, SC INV-F1",precondition:"CUSTODY_CARRY_FEE_ACCRUED",steps:["Check ledger"],expected:"CARRY_FEE entry visible ≤30s. Balance refreshed. No notification.",notes:""},
+  {id:"TC-O-059",title:"Posture → FROZEN triggers state update",source:"os",tag:"",category:"Edge Case",section:"Event Surfacing",osRef:"SC BA-EV.5, INV-F2",precondition:"COMP_POSTURE_CHANGED → PAYOUT_FROZEN",steps:["Observe Wallet Home"],expected:"Badge → FROZEN ≤60s. Banner. Push notification.",notes:""},
+  {id:"TC-O-060",title:"WITHDRAWAL_COMPLETED surfaces",source:"os",tag:"",category:"Edge Case",section:"Event Surfacing",osRef:"SC BA-EV.9",precondition:"Withdrawal succeeds",steps:["Check ledger + notifications"],expected:"Push notification. WITHDRAWAL entry COMPLETED. Balance refreshed.",notes:""},
+  {id:"TC-O-061",title:"WITHDRAWAL_FAILED surfaces",source:"os",tag:"",category:"Edge Case",section:"Event Surfacing",osRef:"SC BA-EV.10, INV-W2",precondition:"Withdrawal fails at bank",steps:["Check ledger + notifications"],expected:"Push + SMS. FAILED entry. Balance unchanged. Structured reason.",notes:""},
+  {id:"TC-O-062",title:"DEVICE_RETURN_CREDIT in deposit",source:"os",tag:"",category:"Edge Case",section:"Event Surfacing",osRef:"SC BA-EV.16, INV-F3",precondition:"CUSTODY_STATE_CHANGED → RETURNED+FUNCTIONAL",steps:["Check Deposit Detail"],expected:"DEVICE_RETURN_CREDIT entry ≤30s. cash_status = PENDING_SETTLEMENT.",notes:""},
+
+  // === OS-Derived: Architecture ===
+  {id:"TC-O-063",title:"App has zero business logic",source:"os",tag:"",category:"Business Rule",section:"Architecture",osRef:"SC INV-A1",precondition:"—",steps:["Review all displayed values"],expected:"All values match server response exactly. No client-side computation.",notes:""},
+  {id:"TC-O-064",title:"Amounts are server-formatted",source:"os",tag:"",category:"Business Rule",section:"Architecture",osRef:"SC INV-A2",precondition:"—",steps:["Check any amount display"],expected:"Display strings from server. App doesn't reformat.",notes:""},
+  {id:"TC-O-065",title:"Ledger order is server-determined",source:"os",tag:"",category:"Business Rule",section:"Architecture",osRef:"SC INV-A5",precondition:"Ledger loaded",steps:["Observe entry order"],expected:"entry_sequence DESC from server. No client sorting.",notes:""},
+
+  // === Code-Derived TCs ===
+  {id:"TC-C-001",title:"Wallet Home loading shimmer",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"API in flight",steps:["Navigate to Wallet Home"],expected:"2 shimmer cards while loading. No blank screen.",notes:""},
+  {id:"TC-C-002",title:"Wallet Home error with retry",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"API failure",steps:["Navigate to Wallet Home","Tap Retry"],expected:"Error icon + message + Retry button. Retry reloads.",notes:"",critical:true},
+  {id:"TC-C-003",title:"Ledger empty state",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"Zero entries",steps:["Navigate to Ledger"],expected:"'No transactions' message centered.",notes:""},
+  {id:"TC-C-004",title:"Ledger loading shimmer",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"API in flight",steps:["Navigate to Ledger"],expected:"5 shimmer cards.",notes:""},
+  {id:"TC-C-005",title:"Deposit loading shimmer",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"API in flight",steps:["Navigate to Deposit"],expected:"3 shimmer cards.",notes:""},
+  {id:"TC-C-006",title:"Bank Account loading shimmer",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"API in flight",steps:["Navigate to Bank Account"],expected:"1 shimmer card.",notes:""},
+  {id:"TC-C-007",title:"Navigate Home → Ledger via View All",source:"code",tag:"maps",category:"Navigation",section:"Navigation",osRef:"",precondition:"Recent activity on Home",steps:["Tap View All on recent activity"],expected:"Ledger screen opens. Back returns to Home.",notes:""},
+  {id:"TC-C-008",title:"Navigate Home → Deposit Detail",source:"code",tag:"maps",category:"Navigation",section:"Navigation",osRef:"",precondition:"Deposit card on Home",steps:["Tap View Details on deposit"],expected:"Deposit Detail screen opens.",notes:""},
+  {id:"TC-C-009",title:"Navigate Home → Bank Account",source:"code",tag:"maps",category:"Navigation",section:"Navigation",osRef:"",precondition:"Bank summary on Home",steps:["Tap View Details on bank"],expected:"Bank Account screen opens.",notes:""},
+  {id:"TC-C-010",title:"Navigate Home → Withdraw flow",source:"code",tag:"maps",category:"Navigation",section:"Navigation",osRef:"",precondition:"Withdraw CTA visible",steps:["Tap Withdraw CTA"],expected:"Withdraw screen opens. initWithdraw() called. Amount input empty.",notes:""},
+  {id:"TC-C-011",title:"Navigate Home → Transfer flow",source:"code",tag:"maps",category:"Navigation",section:"Navigation",osRef:"",precondition:"Transfer CTA visible",steps:["Tap Transfer CTA"],expected:"Transfer screen opens. initTransfer() called.",notes:""},
+  {id:"TC-C-012",title:"Navigate Bank → Add Bank flow",source:"code",tag:"maps",category:"Navigation",section:"Navigation",osRef:"",precondition:"No account, Owner",steps:["Tap Add Bank Account"],expected:"Add Bank form opens. Fields empty.",notes:""},
+  {id:"TC-C-013",title:"Navigate Bank → Deactivate sheet",source:"code",tag:"maps",category:"Navigation",section:"Navigation",osRef:"",precondition:"ACTIVE account, Owner",steps:["Tap Deactivate Account"],expected:"Deactivate sheet opens. Warning visible.",notes:""},
+  {id:"TC-C-014",title:"Withdraw quick amount buttons",source:"code",tag:"no-ref",category:"Interaction",section:"Withdraw Interaction",osRef:"",precondition:"Withdraw INPUT step",steps:["Tap ₹1,000","Tap ₹5,000","Tap ₹10,000"],expected:"Each tap sets amount field. Validation runs immediately.",notes:""},
+  {id:"TC-C-015",title:"Withdraw confirm shows balance-after",source:"code",tag:"silent",category:"Interaction",section:"Withdraw Interaction",osRef:"",precondition:"Valid amount, confirm open",steps:["Enter ₹5,000 with ₹12,640 balance"],expected:"Confirm: amount, bank destination, balance after (₹7,640).",notes:""},
+  {id:"TC-C-016",title:"Withdraw cancel from confirm",source:"code",tag:"silent",category:"Interaction",section:"Withdraw Interaction",osRef:"",precondition:"Confirm sheet open",steps:["Tap Cancel"],expected:"Sheet dismisses. Back to INPUT. Amount preserved. No API call.",notes:""},
+  {id:"TC-C-017",title:"Withdraw success auto-return 3s",source:"code",tag:"no-ref",category:"Interaction",section:"Withdraw Interaction",osRef:"",precondition:"Success screen shown",steps:["Wait 3 seconds"],expected:"Auto-navigates to Home. loadWalletHome() called.",notes:""},
+  {id:"TC-C-018",title:"Withdraw success manual return",source:"code",tag:"no-ref",category:"Interaction",section:"Withdraw Interaction",osRef:"",precondition:"Success screen",steps:["Tap Return button"],expected:"Navigates to Home immediately.",notes:""},
+  {id:"TC-C-019",title:"Withdraw failure shows error + re-displays input",source:"code",tag:"maps",category:"Interaction",section:"Withdraw Interaction",osRef:"",precondition:"Withdrawal fails",steps:["Observe after failure"],expected:"Error banner. INPUT form re-displayed. Amount preserved. Can retry.",notes:"",critical:true},
+  {id:"TC-C-020",title:"Withdraw back from success refreshes home",source:"code",tag:"no-ref",category:"Interaction",section:"Withdraw Interaction",osRef:"",precondition:"Success screen",steps:["Press device back"],expected:"loadWalletHome() called. Navigates back with fresh data.",notes:""},
+  {id:"TC-C-021",title:"Transfer quick amount buttons",source:"code",tag:"no-ref",category:"Interaction",section:"Transfer Interaction",osRef:"",precondition:"Transfer INPUT step",steps:["Tap ₹500","Tap ₹1,000","Tap ₹2,000"],expected:"Each tap sets amount. Validation runs.",notes:"Different amounts from withdraw"},
+  {id:"TC-C-022",title:"Transfer confirm shows both balances",source:"code",tag:"silent",category:"Interaction",section:"Transfer Interaction",osRef:"",precondition:"Confirm sheet open",steps:["Enter ₹200 (wallet ₹12,640, deposit ₹15,000)"],expected:"Wallet→Deposit flow. Wallet after: ₹12,440. Deposit after: ₹15,200. 'Deposit exit pe milega.'",notes:""},
+  {id:"TC-C-023",title:"Transfer success auto-return 3s",source:"code",tag:"no-ref",category:"Interaction",section:"Transfer Interaction",osRef:"",precondition:"Success screen",steps:["Wait 3 seconds"],expected:"Auto-navigates. loadWalletHome() + loadDeposit() called.",notes:""},
+  {id:"TC-C-024",title:"Transfer info block explains one-way",source:"code",tag:"maps",category:"Interaction",section:"Transfer Interaction",osRef:"",precondition:"Transfer INPUT screen",steps:["Observe info block"],expected:"Blue info: 'Deposit exit pe milega'. One-way transfer.",notes:"Maps to BA-0E.4, INV-D4"},
+  {id:"TC-C-025",title:"Add Bank all fields required",source:"code",tag:"silent",category:"Interaction",section:"Add Bank Interaction",osRef:"",precondition:"Add Bank form open",steps:["Leave fields empty → disabled","Fill all 4 → enabled"],expected:"Verify enabled only when all non-blank.",notes:""},
+  {id:"TC-C-026",title:"Add Bank IFSC auto-uppercase",source:"code",tag:"no-ref",category:"Interaction",section:"Add Bank Interaction",osRef:"",precondition:"Form open",steps:["Type 'hdfc0001234'"],expected:"Field shows 'HDFC0001234'.",notes:""},
+  {id:"TC-C-027",title:"Add Bank confirm penny drop message",source:"code",tag:"silent",category:"Interaction",section:"Add Bank Interaction",osRef:"",precondition:"Form filled, confirm open",steps:["Verify HDFC account ending 6411"],expected:"Message: 'Hum HDFC Bank ke account **** 6411 par ₹1 bhejenge verify karne ke liye.'",notes:""},
+  {id:"TC-C-028",title:"Add Bank success message differs replace vs first",source:"code",tag:"maps",category:"Interaction",section:"Add Bank Interaction",osRef:"",precondition:"Bank add succeeds",steps:["First add → observe","Replace → observe"],expected:"First: 'Ab withdraw kar sakte hain.' Replace: 'Purana hata diya.'",notes:""},
+  {id:"TC-C-029",title:"Deactivate warning block visible",source:"code",tag:"silent",category:"Interaction",section:"Deactivate Interaction",osRef:"",precondition:"Deactivate sheet open",steps:["Observe sheet"],expected:"Warning: 'Hatne ke baad withdraw nahin kar sakte.' Deactivate + Cancel buttons.",notes:""},
+  {id:"TC-C-030",title:"Deactivate cancel dismisses",source:"code",tag:"silent",category:"Interaction",section:"Deactivate Interaction",osRef:"",precondition:"Sheet open",steps:["Tap Cancel"],expected:"Sheet dismisses. No API call. Account unchanged.",notes:""},
+  {id:"TC-C-031",title:"Deactivate success toast + refresh",source:"code",tag:"maps",category:"Interaction",section:"Deactivate Interaction",osRef:"",precondition:"Deactivation confirmed",steps:["Tap Deactivate"],expected:"Toast shown. Bank screen refreshes to empty. Home refreshes.",notes:""},
+  {id:"TC-C-032",title:"Ledger expand/collapse single selection",source:"code",tag:"no-ref",category:"Interaction",section:"Ledger Interaction",osRef:"",precondition:"Ledger loaded",steps:["Tap entry A (expands)","Tap entry B (B expands, A collapses)","Tap B again (collapses)"],expected:"Max 1 expanded. Detail shows source_event_ref, netbox_id, balance_after.",notes:""},
+  {id:"TC-C-033",title:"Ledger Load More button",source:"code",tag:"maps",category:"Interaction",section:"Ledger Interaction",osRef:"",precondition:"hasMore = true",steps:["Scroll to bottom","Tap Load More"],expected:"Next page loads. Entries appended. Loading text during fetch.",notes:""},
+  {id:"TC-C-034",title:"Ledger filter resets pagination",source:"code",tag:"no-ref",category:"Interaction",section:"Ledger Interaction",osRef:"",precondition:"Second page loaded",steps:["Switch filter"],expected:"Ledger reloads from start. Cursor reset.",notes:""},
+  {id:"TC-C-035",title:"CLOSED shows exit_financial_status",source:"code",tag:"maps",category:"Screen Render",section:"Conditional Render",osRef:"",precondition:"Wallet CLOSED",steps:["Open Wallet Home"],expected:"Exit status (CLEAN/RESIDUAL_DUE/WRITTEN_OFF). Only View All CTA.",notes:""},
+  {id:"TC-C-036",title:"SETTLING/CLOSED hides secondary sections",source:"code",tag:"no-ref",category:"Screen Render",section:"Conditional Render",osRef:"",precondition:"SETTLING or CLOSED",steps:["Open Wallet Home"],expected:"Cycle card, bank summary, deposit top-up, debug link all hidden.",notes:""},
+  {id:"TC-C-037",title:"Toast messages appear and auto-dismiss",source:"code",tag:"no-ref",category:"Screen Render",section:"Conditional Render",osRef:"",precondition:"Toast triggered",steps:["Trigger toast (e.g., bank deactivate)"],expected:"WiomToast at bottom center. Auto-dismisses.",notes:""},
+  {id:"TC-C-038",title:"Deposit Top Up CTA when eligible",source:"code",tag:"maps",category:"Screen Render",section:"Conditional Render",osRef:"",precondition:"ACTIVE, balance > 0",steps:["Navigate to Deposit Detail"],expected:"'Top up deposit' CTA visible. Tapping → Transfer flow.",notes:""},
+  {id:"TC-C-039",title:"Deposit Top Up hidden when not ACTIVE",source:"code",tag:"maps",category:"Screen Render",section:"Conditional Render",osRef:"",precondition:"HOLD or FROZEN",steps:["Navigate to Deposit Detail"],expected:"Top Up CTA not visible.",notes:""},
+  {id:"TC-C-040",title:"Debug panel scenario selectors",source:"code",tag:"no-ref",category:"Interaction",section:"Debug Panel",osRef:"",precondition:"Debug screen",steps:["Select each state/role/bank/balance/eligibility option","Tap Apply"],expected:"All selectors functional. Apply refreshes Home with scenario.",notes:""},
+  {id:"TC-C-041",title:"Debug panel event triggers",source:"code",tag:"no-ref",category:"Interaction",section:"Debug Panel",osRef:"",precondition:"Debug screen",steps:["Tap each of 9 event buttons"],expected:"Each triggers correct debug event. Wallet state updates.",notes:""},
+
+  // === NEW: Stub/Dead Element TCs (found in rerun) ===
+  {id:"TC-C-042",title:"Recent activity row tap — does nothing",source:"code",tag:"no-ref",category:"Interaction",section:"Stub Elements",osRef:"",precondition:"Wallet Home loaded with recent activity",steps:["Tap any recent activity transaction row on Wallet Home"],expected:"Either navigates to ledger with that entry focused, OR is visually non-tappable. Currently: empty callback — tapping does nothing but row has tap feedback.",notes:"WalletHomeScreen.kt line 490 — onTap is empty lambda",critical:true,bug:{severity:"medium",description:"Recent activity rows on Wallet Home have tap handler (onTap callback) but the handler is empty. Row shows tap ripple feedback but nothing happens. Either wire navigation to ledger or remove tap affordance."}},
+  {id:"TC-C-043",title:"Cycle Details CTA — does nothing",source:"code",tag:"no-ref",category:"Interaction",section:"Stub Elements",osRef:"",precondition:"Wallet Home loaded with cycle summary card",steps:["Tap 'Cycle ki detail dekhe' button"],expected:"Either opens cycle details drilldown, OR button should not be shown if feature isn't built.",notes:"WalletHomeScreen.kt line 560 — onClick is empty lambda marked 'future'",critical:true,bug:{severity:"high",description:"Active CTA button 'Cycle ki detail dekhe' does nothing when tapped. onClick is an empty lambda marked 'future'. Button should be hidden until the drilldown is built — showing an active CTA that does nothing breaks user trust."}},
+  {id:"TC-C-044",title:"Withdraw help link — looks clickable, no action",source:"code",tag:"no-ref",category:"Interaction",section:"Stub Elements",osRef:"",precondition:"Withdraw flow INPUT step",steps:["Tap 'Withdraw karne me problem?' blue text at bottom of form"],expected:"Either opens support/help flow, OR text should not be styled as a link.",notes:"WithdrawFlowScreen.kt line 274 — plain Text styled in brandPrimary (blue), no onClick, no Modifier.clickable",critical:true,bug:{severity:"medium",description:"'Withdraw karne me problem?' is styled in blue brand color (looks like a tappable link) but has no onClick handler. User taps expecting help — nothing happens. Either add a support action or change to neutral styling."}},
+  {id:"TC-C-045",title:"Add Bank help link — looks clickable, no action",source:"code",tag:"no-ref",category:"Interaction",section:"Stub Elements",osRef:"",precondition:"Add Bank flow FORM step",steps:["Tap 'Form bharne me problem?' blue text at bottom of form"],expected:"Either opens support/help flow, OR text should not be styled as a link.",notes:"AddBankFlowScreen.kt line 216 — plain Text styled in brandPrimary (blue), no onClick",critical:true,bug:{severity:"medium",description:"'Form bharne me problem?' is styled in blue brand color (looks like a tappable link) but has no onClick handler. Same issue as withdraw help link — looks interactive, does nothing."}},
+
+  // === NEW: Missing equivalents (found in rerun) ===
+  {id:"TC-C-046",title:"Transfer back from SUCCESS refreshes home + deposit",source:"code",tag:"no-ref",category:"Interaction",section:"Transfer Interaction",osRef:"",precondition:"Transfer success screen shown",steps:["Press device back button"],expected:"loadWalletHome() AND loadDeposit() called. Navigates back with both balances refreshed.",notes:"TransferFlowScreen.kt line 61-67 — back handler in SUCCESS calls both refresh functions. Withdraw equivalent is TC-C-020 but transfer also refreshes deposit."},
+  {id:"TC-C-047",title:"Ledger error state with retry",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"Ledger API fails (network error)",steps:["Navigate to Wallet Ledger with API failure","Tap Retry"],expected:"Error message + Retry button. Tapping Retry calls loadLedger() again.",notes:"WalletLedgerScreen.kt line 127 — same pattern as home error but different retry function"},
+  {id:"TC-C-048",title:"Deposit error state with retry",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"Deposit API fails",steps:["Navigate to Deposit Detail with API failure","Tap Retry"],expected:"Error message + Retry button. Tapping Retry calls loadDeposit() again.",notes:"DepositDetailScreen.kt line 100"},
+  {id:"TC-C-049",title:"Bank Account error state with retry",source:"code",tag:"silent",category:"Screen Load",section:"Screen States",osRef:"",precondition:"Bank account API fails",steps:["Navigate to Bank Account with API failure","Tap Retry"],expected:"Error message + Retry button. Tapping Retry calls loadBankAccount() again.",notes:"BankAccountScreen.kt line 95"}
+];
+
+// Group by section
+const sectionOrder = [
+  "Wallet State","Bank Account State","Wallet Home Data",
+  "Withdrawal Flow","Transfer Flow","Bank Account",
+  "Wallet Ledger","Deposit Detail","Permissions","State Transitions",
+  "Event Surfacing","Architecture",
+  "Screen States","Navigation","Withdraw Interaction","Transfer Interaction",
+  "Add Bank Interaction","Deactivate Interaction","Ledger Interaction",
+  "Conditional Render","Debug Panel","Stub Elements"
+];
+
+const STORAGE_KEY = 'wallet_tc_checklist';
+let checkedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let activeFilters = { source: 'all', tag: 'all', status: 'all' };
+let searchTerm = '';
+
+function setFilter(type, value, btn) {
+  activeFilters[type] = value;
+  const group = btn.parentElement;
+  group.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterAll();
+}
+
+function saveChecklist() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+}
+
+function toggleCheck(tcId, checkbox) {
+  if (checkbox.checked) {
+    checkedState[tcId] = true;
+  } else {
+    delete checkedState[tcId];
+  }
+  saveChecklist();
+  checkbox.closest('.tc-card').classList.toggle('checked', checkbox.checked);
+  filterAll();
+}
+
+function filterAll() {
+  searchTerm = document.getElementById('search').value.toLowerCase();
+  let visibleCount = 0;
+  document.querySelectorAll('.tc-card').forEach(card => {
+    const d = card.dataset;
+    let show = true;
+    if (activeFilters.source !== 'all' && d.source !== activeFilters.source) show = false;
+    if (activeFilters.tag !== 'all') {
+      if (activeFilters.tag === 'no-ref' && d.tag !== 'no-ref') show = false;
+      if (activeFilters.tag === 'silent' && d.tag !== 'silent') show = false;
+      if (activeFilters.tag === 'maps' && d.tag !== 'maps') show = false;
+    }
+    if (activeFilters.status === 'critical' && d.critical !== 'true') show = false;
+    if (activeFilters.status === 'bug' && d.bug !== 'true') show = false;
+    if (searchTerm && !card.textContent.toLowerCase().includes(searchTerm)) show = false;
+    card.classList.toggle('hidden', !show);
+    if (show) visibleCount++;
+  });
+  document.getElementById('total-count').textContent = visibleCount;
+  document.querySelectorAll('.section[data-section]').forEach(sec => {
+    const cards = sec.querySelectorAll('.tc-card:not(.hidden)');
+    sec.querySelector('.count').textContent = cards.length;
+    sec.classList.toggle('hidden', cards.length === 0);
+  });
+}
+
+function toggleSection(header) {
+  header.classList.toggle('open');
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function toggleTC(headerEl) {
+  const header = headerEl.closest('.tc-header');
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function renderSections() {
+  const container = document.getElementById('sections-container');
+  const grouped = {};
+  tcData.forEach(tc => {
+    if (!grouped[tc.section]) grouped[tc.section] = [];
+    grouped[tc.section].push(tc);
+  });
+
+  sectionOrder.forEach(secName => {
+    if (!grouped[secName]) return;
+    const tcs = grouped[secName];
+    const isOS = tcs[0].source === 'os';
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.dataset.section = secName;
+
+    sec.innerHTML = `
+      <div class="section-header" onclick="toggleSection(this)">
+        <h2>${isOS ? '📋' : '💻'} ${secName}</h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="count">${tcs.length}</span>
+          <span class="chevron">&#9654;</span>
+        </div>
+      </div>
+      <div class="section-body">
+        ${tcs.map(tc => {
+          let tagClass = '', tagLabel = '';
+          if (tc.source === 'os') { tagClass = 'tag-os'; tagLabel = 'OS-Derived'; }
+          else {
+            tagClass = 'tag-code'; tagLabel = 'Code-Derived';
+          }
+          const isChecked = !!checkedState[tc.id];
+          const isCritical = !!tc.critical;
+          const hasBug = !!tc.bug;
+
+          let extraTag = '';
+          if (tc.tag === 'no-ref') extraTag = '<span class="tag tag-no-ref">NO OS REF</span>';
+          else if (tc.tag === 'silent') extraTag = '<span class="tag tag-silent">OS SILENT</span>';
+          else if (tc.tag === 'maps') extraTag = '<span class="tag tag-maps">MAPS TO OS</span>';
+          const criticalTag = isCritical ? '<span class="tag tag-critical">CRITICAL</span>' : '';
+          const bugTag = hasBug ? '<span class="tag tag-bug">BUG</span>' : '';
+          return `
+          <div class="tc-card${isChecked ? ' checked' : ''}${isCritical ? ' critical' : ''}${hasBug ? ' has-bug' : ''}" data-source="${tc.source}" data-tag="${tc.tag}" data-tcid="${tc.id}" data-critical="${isCritical}" data-bug="${hasBug}">
+            <div class="tc-header">
+              <input type="checkbox" class="tc-checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck('${tc.id}', this)" title="Mark as tested">
+              <span class="tc-id ${tc.source}" onclick="toggleTC(this.parentElement)">${tc.id}</span>
+              <span class="tc-title" onclick="toggleTC(this.parentElement)">${tc.title}</span>
+              <div class="tc-tags" onclick="toggleTC(this.parentElement)">
+                ${bugTag}
+                ${criticalTag}
+                <span class="tag ${tagClass}">${tagLabel}</span>
+                ${extraTag}
+              </div>
+            </div>
+            <div class="tc-body">
+              <div class="tc-field"><div class="tc-field-label">Category</div><div class="tc-field-value">${tc.category}</div></div>
+              ${tc.osRef ? `<div class="tc-field"><div class="tc-field-label">OS Reference</div><div class="tc-field-value">${tc.osRef}</div></div>` : ''}
+              <div class="tc-field"><div class="tc-field-label">Precondition</div><div class="tc-field-value">${tc.precondition}</div></div>
+              <div class="tc-field"><div class="tc-field-label">Steps</div><div class="tc-field-value"><ol>${tc.steps.map(s => `<li>${s}</li>`).join('')}</ol></div></div>
+              <div class="tc-field"><div class="tc-field-label">Expected Result</div><div class="tc-field-value">${tc.expected}</div></div>
+              ${tc.notes ? `<div class="tc-field"><div class="tc-field-label">Notes</div><div class="tc-field-value">${tc.notes}</div></div>` : ''}
+              ${tc.bug ? `<div class="bug-box"><div class="bug-box-title">Bug Found <span class="bug-box-severity sev-${tc.bug.severity}">${tc.bug.severity.toUpperCase()}</span></div><div class="tc-field-value">${tc.bug.description}</div></div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(sec);
+  });
+}
+
+renderSections();
+
+// === BUGS DATA ===
+const bugsData = [
+  // --- AUTOMATED / API TESTING BUGS ---
+  {id:"B-01",source:"api",severity:"critical",category:"Withdrawal",title:"Idempotency not enforced on withdrawals",tcRef:"TC-O-029",description:"Sending the same idempotency_key twice creates TWO separate withdrawals. New withdrawal_id generated each time. Balance deducted twice. Confirmed via direct API test — same key 'qa-wd-test-001' produced two WITHDRAWAL_DEBIT entries.",impact:"Double-debit risk on network retry. CSP loses money when network flakes and client retries the same request."},
+  {id:"B-02",source:"api",severity:"critical",category:"Withdrawal",title:"Daily withdrawal limit not enforced",tcRef:"TC-O-021",description:"withdrawals_today_used always returns 0, withdrawals_today_remaining always returns 5, even after successful withdrawals. daily_withdrawal_limits table is empty. Manually inserted a row with count=5, daily_limit=5 — API still returned used=0/5. Service ignores the table entirely.",impact:"P176 cap not enforced. CSP can withdraw unlimited times per day. No backend protection against rapid repeated withdrawals."},
+  {id:"B-03",source:"api",severity:"critical",category:"Bank Account",title:"Bank add succeeds during SETTLING state",tcRef:"TC-O-039",description:"API POST /wallet/bank-account returns 200 + creates new bank account + SUPERSEDES old bank, even when wallet.state = SETTLING. OS PC-2 says bank ops must be blocked in SETTLING. App CTAs correctly hide, but server does not enforce.",impact:"Security hole. Attacker with direct API access can change bank account during exit settlement, potentially hijacking Tranche 2 payout."},
+  {id:"B-04",source:"api",severity:"critical",category:"Ledger",title:"Ledger returns only 1 entry on default load + has_more=false",tcRef:"TC-O-044",description:"API default (no cursor) returns 1 entry AND has_more=false. Because has_more is false, app never renders 'Load More' CTA. CSP permanently stuck seeing 1 transaction. DB has 15 entries — data exists, the default fetch is broken. SC §1.2 specifies page_size_default=20.",impact:"Ledger screen — the primary 'kya kata?' investigation tool — delivers effectively zero value to users. They see 1 transaction and think that's all."},
+  {id:"B-05",source:"api",severity:"critical",category:"Ledger",title:"Filter returns same entry regardless of filter value",tcRef:"TC-O-045",description:"Manual UI test confirmed: the SAME ₹500 INTERVENTION_CREDIT entry appears in All, Credit, Debit, AND Withdraw filter tabs. A credit showing under Debit/Withdraw is logically impossible. Server ignores the filter param entirely.",impact:"Combined with B-04, ledger is unusable. CSPs cannot distinguish credits from debits or investigate specific transaction types."},
+  {id:"B-06",source:"api",severity:"high",category:"Wallet Home",title:"last_credit always null",tcRef:"TC-O-016",description:"GET /wallet/home returns last_credit: null even when wallet has received credits and has positive balance. No last earning displayed on home screen.",impact:"CSP opens wallet and cannot see their most recent earning. The 'kitne paise mile' quick answer is missing."},
+  {id:"B-07",source:"api",severity:"high",category:"Wallet State",title:"exit_financial_status null on CLOSED wallet",tcRef:"TC-O-005",description:"Per PS §4.7 and SC §1.1, every CLOSED wallet must carry exit_financial_status ∈ {CLEAN, RESIDUAL_DUE, WRITTEN_OFF}. Field is returned as null. WalletHomeScreen.kt conditionally renders the final status block only when this field is present — null means CSP sees incomplete CLOSED screen. FLAG FOR SYSTEMATIC CHECK: test through real Exit OS flow (EXIT_TRIGGER_SETTLEMENT → Tranche 1 → Tranche 2 → EXIT_COMPLETED) to verify when/if field gets populated.",impact:"CSP closing account cannot tell if their exit was clean, has residual due, or was written off."},
+  {id:"B-08",source:"api",severity:"high",category:"Permissions",title:"permission_for_viewer.can_modify always false",tcRef:"TC-O-051",description:"GET /wallet/bank-account returns can_modify=false for the CSP owner. JWT has no role restrictions. If app uses this field to gate bank CTAs, Owner won't see them.",impact:"Potential CTA gating bug — Owner may see read-only bank view instead of management options."},
+  {id:"B-09",source:"api",severity:"medium",category:"Ledger",title:"Entry type is WITHDRAWAL_DEBIT instead of WITHDRAWAL",tcRef:"TC-O-042",description:"Ledger returns entry_type 'WITHDRAWAL_DEBIT' with label key 'txn.type.withdrawalDebit'. OS PS §4.4 canonical name is 'WITHDRAWAL' with key 'txn.type.withdrawal'. DB ref table has both — service uses wrong one.",impact:"Label keys won't match OS-defined keys. App may show unlocalized fallback text."},
+  {id:"B-10",source:"api",severity:"medium",category:"Bank Account",title:"X-Idempotency-Key header vs body mismatch",tcRef:"TC-O-035",description:"Bank add and deactivate endpoints require X-Idempotency-Key as HTTP header (must be UUID format). Withdraw and transfer endpoints accept idempotency_key in request body. Inconsistent contract across wallet endpoints.",impact:"App flows may fail if IdempotencyInterceptor doesn't handle the header correctly. Needs verification."},
+  {id:"B-11",source:"api",severity:"low",category:"Deposit",title:"Wrong explainer key returned",tcRef:"TC-O-049",description:"Deposit endpoint returns explainer_key='deposit.explainer.default' instead of OS-specified 'deposit.explainer.collateralOnly'. Defeats the purpose of the collateral explainer (BA-0E.4).",impact:"Collateral-only warning to CSP may not render with correct text. Could lead to 'wrong mental model' confusion."},
+  {id:"B-12",source:"api",severity:"low",category:"Wallet Home",title:"Cycle summary returns zeros",tcRef:"TC-O-013",description:"current_cycle_summary has base_payout_count=0, bonus_total=₹0. Combined with last_credit null (B-06), suggests Compensation OS credit recording pipeline may not be fully wired up yet.",impact:"CSP cannot see this month's earnings total on home screen."},
+
+  // --- CODE REVIEW BUGS (stub / dead elements) ---
+  {id:"B-13",source:"code",severity:"high",category:"Wallet Home",title:"'Cycle ki detail dekhe' CTA does nothing",tcRef:"TC-C-043",description:"Active CTA button on Wallet Home cycle card. onClick is an empty lambda marked 'future'. Button should be hidden until drilldown is built.",impact:"User trust: clicking a button that visibly does nothing makes the app feel broken."},
+  {id:"B-14",source:"code",severity:"medium",category:"Wallet Home",title:"Recent activity row tap does nothing",tcRef:"TC-C-042",description:"Transaction rows in Recent Activity card on Wallet Home have onTap handler that is an empty lambda. Row shows ripple feedback on tap but nothing happens.",impact:"User expects to drill into a transaction, gets no response. Ripple feedback implies action."},
+  {id:"B-15",source:"code",severity:"medium",category:"Withdrawal",title:"'Withdraw karne me problem?' — looks clickable, no action",tcRef:"TC-C-044",description:"Plain Text composable styled in brandPrimary blue (looks like a link). No onClick, no Modifier.clickable. Tap does nothing.",impact:"User expects help flow, gets nothing. Hindi text implies it's a support link."},
+  {id:"B-16",source:"code",severity:"medium",category:"Bank Account",title:"'Form bharne me problem?' — looks clickable, no action",tcRef:"TC-C-045",description:"Plain Text composable styled in brandPrimary blue. Same issue as B-15.",impact:"User expects help with filling bank form, gets nothing."},
+
+  // --- MANUAL UI TESTING BUGS (Jaivin) ---
+  // Bank add flow
+  {id:"M-01",source:"manual",severity:"high",category:"Bank Account",title:"No validation error messages on add bank form",description:"Form fields have no inline error validation. IFSC code must be 11 characters — no error shown if shorter. Account number has no format check. Blank submission is allowed. On submit, the form just tries to submit and shows backend failure, not the specific field reason.",impact:"Bad UX — user types wrong input, doesn't know why submission fails. Backend gets garbage requests."},
+  {id:"M-02",source:"manual",severity:"high",category:"Bank Account",title:"Replacing bank removes old one without warning",description:"Adding a new bank account silently deactivates (SUPERSEDED) the previous one with no confirmation or warning message to the user. No 'This will remove your current account' prompt.",impact:"User may not realize their old account is being removed. Trust issue if they expected to have two accounts."},
+  {id:"M-03",source:"manual",severity:"high",category:"Bank Account",title:"Bank details don't sync back to wallet home after add",description:"Flow: Wallet Home → Bank khata dekhe → Naya bank khata jode → A/c added. Bank account screen updates, but going back to wallet home still shows OLD bank details. Only after fully exiting and reopening the wallet module do the new bank details appear on home.",impact:"Stale data visible to user. Breaks the cache-first architecture principle — the Room flow should emit changes but isn't."},
+  {id:"M-04",source:"manual",severity:"critical",category:"Bank Account",title:"False 'Settlement ongoing' error when removing bank in ACTIVE state",description:"In ACTIVE wallet state, tapping 'Bank khata hataye' shows error: 'Settlement on going, bank can't be removed'. Settlement is not ongoing — wallet is ACTIVE. Wrong error message shown.",impact:"User cannot remove their bank account in ACTIVE state. Critical functional bug — breaks primary flow."},
+
+  // Recharge kamai / cycle copies
+  {id:"M-05",source:"manual",severity:"medium",category:"Copy / UX",title:"'Credit' term unclear to user",description:"On wallet home 'Recharge kamai' section, term 'credit' is used without explanation. What is a credit? Is it one recharge? A rupee? Not obvious to a non-technical CSP.",impact:"Copy clarity gap. Excluded from this TC scope since 'language/copy not vetted by design', but worth flagging for design team."},
+  {id:"M-06",source:"manual",severity:"medium",category:"Copy / UX",title:"'Cycle' term unclear",description:"What is a cycle? Monthly? Weekly? The term 'Cycle k ant me final hoga' ('Will be finalized at cycle end') doesn't explain when that cycle ends or what gets finalized. PROVISIONAL vs FINAL distinction is not intuitive.",impact:"CSP doesn't know when to expect their bonus or why it's labeled PROVISIONAL."},
+
+  // Wallet home
+  {id:"M-07",source:"manual",severity:"medium",category:"Wallet Home",title:"'Deposit' sticker on wallet home — unclear context",description:"The Deposit card/sticker on wallet home shows a balance but doesn't explain what this money is. Is it spendable? Is it the CSP's money? No explainer at this level — only on the deposit detail page (where it's also wrong, see B-11).",impact:"First-time users confused about what the deposit balance means. Reinforces BA-0E.4 (wrong mental model) risk."},
+  {id:"M-08",source:"manual",severity:"medium",category:"Wallet Home",title:"'Haal ki len den' vs 'Cycle credits' confusing",description:"Two sections on wallet home — 'Recent transactions' and 'Cycle credits' — show overlapping information without clear distinction. User doesn't know which to rely on for 'what I earned.'",impact:"Cognitive load. Both sections compete for attention."},
+  {id:"M-09",source:"manual",severity:"medium",category:"Wallet Home",title:"Ledger buried — not discoverable at first open",description:"When user opens wallet feature, they expect to find the ledger easily. Currently it's behind 'View All' on recent activity, 1-2 cards down. Not the primary action.",impact:"CSPs investigating 'kya kata' have to hunt for the ledger."},
+
+  // Deposit
+  {id:"M-10",source:"manual",severity:"high",category:"Deposit",title:"Raw key 'deposit.explainer.default' showing as title",description:"On Deposit home page, the literal string 'deposit.explainer.default' is showing as the title / explainer text instead of the actual copy. The label key is not being resolved.",impact:"Exposes backend identifiers to user. Looks like a broken app.",linkedBug:"B-11"},
+  {id:"M-11",source:"manual",severity:"medium",category:"Deposit",title:"Empty 'Haal ki deposit len-den' — bad UX",description:"Recent deposit transactions section is blank when there are no entries. No empty state messaging — just a blank space.",impact:"Looks broken. Should show 'Koi len-den nahi' or similar."},
+  {id:"M-12",source:"manual",severity:"medium",category:"Deposit",title:"Deposit ledger copies not localized",description:"Text / copies in deposit ledger entries are raw / unset — user can't understand what each entry type means. DEVICE_ISSUED, SECURITY_FROM_WALLET, etc. show raw codes.",impact:"CSP cannot understand their own deposit transactions."},
+  {id:"M-13",source:"manual",severity:"critical",category:"Deposit",title:"False 'Wallet me paise kam hai' error on top-up submit",description:"Clicking submit on deposit top-up flow shows error 'Wallet me paise kam hai' (insufficient wallet balance) when the actual issue is IdempotencyKey validation on the backend. Wrong error shown to user.",impact:"User thinks they have insufficient balance and tops up unnecessarily or gives up. The real error (idempotency key format) is hidden."},
+  {id:"M-14",source:"manual",severity:"medium",category:"Deposit",title:"Deposit messaging unclear — 'only at partner exit' not intuitive",description:"The explainer 'Deposit money only available at partner exit' doesn't clearly convey WHEN exit happens, WHAT triggers it, or WHY they can't access their money now. Creates anxiety.",impact:"CSPs trust in the system reduced — feels like their money is locked indefinitely."},
+  {id:"M-15",source:"manual",severity:"high",category:"Deposit",title:"Deposit device count mismatch — wallet home vs deposit home",description:"Device count shown on wallet home deposit sticker does not match the count on deposit home page. Different numbers for the same data.",impact:"Data integrity bug. User sees conflicting information."},
+  {id:"M-16",source:"manual",severity:"high",category:"Deposit",title:"Deposit home doesn't show total balance (₹15k) — only wallet home shows it",description:"Deposit home page should be the primary place to see deposit balance, but ₹15,000 total is only on the wallet home sticker. Deposit home shows transactions but not total.",impact:"Confusing information architecture. The detail screen should have MORE info than the summary card, not less."},
+  {id:"M-17",source:"manual",severity:"high",category:"Deposit",title:"No explainer for deposit status breakdown",description:"No information on deposit home explaining: how many devices already in use, how many more can the CSP order, damaged devices count, lost devices count. Just raw entries.",impact:"CSP cannot make decisions like 'should I request more devices?' without this context."},
+  {id:"M-18",source:"manual",severity:"medium",category:"Deposit",title:"Ledger doesn't show deposit pool value at each transaction",description:"Each deposit ledger entry should show the running pool balance (balance after that transaction) so user can trace value over time. Currently missing.",impact:"Hard to track how deposit changed over time. Defeats ledger purpose."},
+  {id:"M-19",source:"manual",severity:"medium",category:"Deposit",title:"No action/explanation for why deposit can't be withdrawn",description:"User may have legitimate reasons to understand the restriction or need to ask for help — there's no info button, no 'Why?' link, no support action on the deposit screen.",impact:"Users with questions have no in-app path to answers. Will call support."},
+  {id:"M-20",source:"manual",severity:"high",category:"Deposit",title:"Device-to-deposit linking not visible",description:"Per OS, every deposit amount should be tied to a specific device (1:1 or traceable). This relationship is not visible in the app. NEEDS VERIFICATION: Confirm OS specification first, then check if app should be showing the linkage.",impact:"If OS mandates device-level traceability and app doesn't show it — data transparency failure per BA-0E.2."},
+  {id:"M-21",source:"manual",severity:"medium",category:"Deposit",title:"'Pending settlement' for DEVICE_RETURN_CREDIT unclear",description:"States like 'pending settlement' are not self-explanatory. Does it mean money coming? Already received? Locked until exit? Needs clearer copy OR tooltip.",impact:"CSP sees a status they can't interpret. BA-0E.4 mental model risk."},
+
+  // Withdrawal flow
+  {id:"M-22",source:"manual",severity:"critical",category:"Withdrawal",title:"False 'Withdrawal nahi ho paayi' error — masked idempotency key error",description:"Withdraw → Submit → Error: 'Withdrawal nahi ho paayi, fir se koshish kare' when the real backend error is IdempotencyKey validation failure. Wrong error shown.",impact:"User thinks withdrawal failed for unclear reason. Real cause (missing/invalid idempotency key) is hidden. They retry and may get double-debited (B-01)."},
+  {id:"M-23",source:"manual",severity:"medium",category:"Withdrawal",title:"Withdrawal schedule not explained to user",description:"User cannot easily understand: WHEN can I withdraw next? HOW MANY TIMES per day? WHY can't I withdraw today? The withdrawal_days and daily_limit info needs to be surfaced more clearly than just 'remaining: 5'.",impact:"CSPs don't know the rules. Will try to withdraw on wrong days and get rejected, or won't withdraw when they could."},
+
+  // Frozen state
+  {id:"M-24",source:"manual",severity:"critical",category:"Frozen State",title:"No reason shown for why wallet was frozen",description:"In FROZEN state, the reason text does not explain WHY the wallet is frozen. No root cause shown. No action visible to resolve.",impact:"CSP panics. They have no way to know what to do next."},
+  {id:"M-25",source:"manual",severity:"high",category:"Frozen State",title:"No action/path to unfreeze — creates panic",description:"FROZEN state gives no actionable path. User cannot raise a ticket, contact support, or see resolution steps from within the app.",impact:"Support calls surge. User trust breaks."},
+  {id:"M-26",source:"manual",severity:"high",category:"Frozen State",title:"Reason/unfreeze date set at backend not shown on frontend",description:"Backend likely has the reason and expected unfreeze date (from Enforcement OS / Quality OS). Frontend doesn't render these fields — they exist in the API response but are not displayed.",impact:"Information asymmetry. The data exists, UI just isn't showing it."},
+  {id:"M-27",source:"manual",severity:"medium",category:"Frozen State",title:"Transfer to deposit CTA silently removed — no reason flagged",description:"On deposit page, 'Top up from wallet' CTA disappears in FROZEN state with no message explaining why. Just vanishes.",impact:"User tries to top up, CTA is gone, doesn't understand why."},
+  {id:"M-28",source:"manual",severity:"medium",category:"Frozen State",title:"Credit cycle ledger not opening in frozen state",description:"In FROZEN, attempting to open the cycle ledger / details does nothing or fails. Could be data seeding issue but worth checking.",impact:"CSP cannot view their past earnings during frozen period."},
+  {id:"M-29",source:"manual",severity:"high",category:"Frozen State",title:"Frozen and Hold states indistinguishable in wallet UX",description:"From the user's perspective, FROZEN and HOLD have the same wallet functionality (no withdraw, no transfer, bank ops allowed in both). The origin differs (Quality OS vs Enforcement OS) but the wallet experience is identical. Having two separate states confuses users without adding value.",impact:"Product design question: should these be merged into a single 'wallet locked' state with different reason text? Needs strategic discussion."},
+
+  // Settling state
+  {id:"M-30",source:"manual",severity:"medium",category:"Settling State",title:"Settlement date not shown",description:"In SETTLING state, the date/time when settlement started or expected completion is not shown. Only 'Settling' label.",impact:"User doesn't know when to expect resolution."},
+  {id:"M-31",source:"manual",severity:"high",category:"Settling State",title:"Bank account details hidden in SETTLING",description:"In SETTLING, bank account details are not visible. User can't see where the final payout will go.",impact:"User anxiety — they want to verify the bank they'll receive money at."},
+  {id:"M-32",source:"manual",severity:"high",category:"Settling State",title:"Wallet ledger read-only access removed",description:"In SETTLING, ledger is inaccessible. Per OS, write operations are blocked but READ access should remain — user needs to verify their final balance and transactions before exit.",impact:"User cannot audit their ledger at the moment they need it most. Cannot raise disputes or verify amounts."},
+  {id:"M-33",source:"manual",severity:"medium",category:"Settling State",title:"Confusing text 'Nikal sakte hai (Settling)' below balance",description:"Copy below wallet balance is confusing — 'Can withdraw (Settling)' is contradictory. If settling, why does it say 'can withdraw'? And when?",impact:"Copy error or state rendering bug. User cannot interpret."},
+
+  // Closed state
+  {id:"M-34",source:"manual",severity:"medium",category:"Closed State",title:"'Khata band ho gaya hai' — khata term overloaded",description:"Bank account is called 'khata' elsewhere in the app. When the CSP account is closed, the text 'Khata band ho gaya hai' reuses the same term. User may think their BANK account was closed, not their CSP wallet.",impact:"Terminology confusion. Needs two distinct words for 'wallet/account' and 'bank account.'"},
+  {id:"M-35",source:"manual",severity:"high",category:"Closed State",title:"Deposit amount fate unclear — still shows ₹15k",description:"In CLOSED state, deposit ledger still shows ₹15k as if it's there. User doesn't know: was it transferred out during settlement? Is it still owed? Should it be zero like the wallet?",impact:"User doesn't know where their security money went. Needs to either hide the deposit (if transferred) or show a clear SETTLEMENT_RELEASE entry zeroing it out."},
+
+  // Architecture
+  {id:"M-36",source:"manual",severity:"low",category:"Architecture",title:"Two CTAs for deposit top-up — redundant",description:"Wallet home has a 'Top up deposit' CTA (last button on home). Deposit detail screen also has one (last button on deposit page). Same action, two entry points.",impact:"Not a bug per se, but raises information architecture question: which is the canonical entry? Minor redundancy."}
+];
+
+function renderBugs() {
+  const container = document.getElementById('bugs-container');
+
+  // Summary cards
+  const counts = {total: bugsData.length, critical:0, high:0, medium:0, low:0, api:0, manual:0, code:0};
+  bugsData.forEach(b => {
+    counts[b.severity]++;
+    counts[b.source]++;
+  });
+
+  let html = `<div class="summary-grid">
+    <div class="summary-card"><div class="num" style="color:var(--red)">${counts.total}</div><div class="label">Total Bugs</div></div>
+    <div class="summary-card"><div class="num sev-critical" style="background:none">${counts.critical}</div><div class="label">Critical</div></div>
+    <div class="summary-card"><div class="num sev-high" style="background:none">${counts.high}</div><div class="label">High</div></div>
+    <div class="summary-card"><div class="num sev-medium" style="background:none">${counts.medium}</div><div class="label">Medium</div></div>
+    <div class="summary-card"><div class="num sev-low" style="background:none">${counts.low}</div><div class="label">Low</div></div>
+    <div class="summary-card"><div class="num" style="color:var(--tag-os)">${counts.api}</div><div class="label">API / Backend</div></div>
+    <div class="summary-card"><div class="num" style="color:var(--purple)">${counts.manual}</div><div class="label">Manual UI</div></div>
+    <div class="summary-card"><div class="num" style="color:var(--tag-code)">${counts.code}</div><div class="label">Code Review</div></div>
+  </div>`;
+
+  // Filter buttons
+  html += `<div class="filters">
+    <div class="filter-group">
+      <span class="filter-label">Source:</span>
+      <button class="filter-btn active" onclick="setBugFilter('source','all',this)">All</button>
+      <button class="filter-btn" onclick="setBugFilter('source','api',this)">API</button>
+      <button class="filter-btn" onclick="setBugFilter('source','manual',this)">Manual</button>
+      <button class="filter-btn" onclick="setBugFilter('source','code',this)">Code</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Severity:</span>
+      <button class="filter-btn active" onclick="setBugFilter('severity','all',this)">All</button>
+      <button class="filter-btn" onclick="setBugFilter('severity','critical',this)">Critical</button>
+      <button class="filter-btn" onclick="setBugFilter('severity','high',this)">High</button>
+      <button class="filter-btn" onclick="setBugFilter('severity','medium',this)">Medium</button>
+      <button class="filter-btn" onclick="setBugFilter('severity','low',this)">Low</button>
+    </div>
+  </div>`;
+
+  // Group by category
+  const grouped = {};
+  bugsData.forEach(b => {
+    if (!grouped[b.category]) grouped[b.category] = [];
+    grouped[b.category].push(b);
+  });
+
+  const categoryOrder = ['Withdrawal','Ledger','Wallet Home','Bank Account','Deposit','Wallet State','Permissions','Frozen State','Settling State','Closed State','Copy / UX','Architecture'];
+  categoryOrder.forEach(cat => {
+    if (!grouped[cat]) return;
+    html += `<div class="bug-group-header">${cat} (${grouped[cat].length})</div>`;
+    grouped[cat].forEach(b => {
+      const sourceLabel = b.source === 'api' ? 'API' : b.source === 'manual' ? 'MANUAL' : 'CODE';
+      const sourceClass = `bug-source-${b.source}`;
+      const sevLabel = b.severity.toUpperCase();
+      html += `<div class="bug-card" data-source="${b.source}" data-severity="${b.severity}">
+        <div class="bug-card-header" onclick="toggleBug(this)">
+          <span class="bug-id">${b.id}</span>
+          <span class="bug-title">${b.title}</span>
+          <div class="bug-meta">
+            <span class="tag ${sourceClass}">${sourceLabel}</span>
+            <span class="bug-box-severity sev-${b.severity}">${sevLabel}</span>
+            ${b.tcRef ? `<span class="tag tag-os">${b.tcRef}</span>` : ''}
+          </div>
+        </div>
+        <div class="bug-card-body">
+          <div class="tc-field"><div class="tc-field-label">Description</div><div class="tc-field-value">${b.description}</div></div>
+          ${b.impact ? `<div class="tc-field"><div class="tc-field-label">Impact</div><div class="tc-field-value">${b.impact}</div></div>` : ''}
+          ${b.linkedBug ? `<div class="tc-field"><div class="tc-field-label">Linked Bug</div><div class="tc-field-value">${b.linkedBug}</div></div>` : ''}
+        </div>
+      </div>`;
+    });
+  });
+
+  container.innerHTML = html;
+}
+
+let bugFilters = { source: 'all', severity: 'all' };
+function setBugFilter(type, value, btn) {
+  bugFilters[type] = value;
+  const group = btn.parentElement;
+  group.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#bugs-container .bug-card').forEach(card => {
+    const d = card.dataset;
+    let show = true;
+    if (bugFilters.source !== 'all' && d.source !== bugFilters.source) show = false;
+    if (bugFilters.severity !== 'all' && d.severity !== bugFilters.severity) show = false;
+    card.classList.toggle('hidden', !show);
+  });
+  // Hide group headers with no visible bugs
+  document.querySelectorAll('#bugs-container .bug-group-header').forEach(h => {
+    let next = h.nextElementSibling;
+    let hasVisible = false;
+    while (next && next.classList.contains('bug-card')) {
+      if (!next.classList.contains('hidden')) { hasVisible = true; break; }
+      next = next.nextElementSibling;
+    }
+    h.classList.toggle('hidden', !hasVisible);
+  });
+}
+
+function toggleBug(header) {
+  header.nextElementSibling.classList.toggle('open');
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderBugs();
+
+// === MIGRATION FLAGS DATA ===
+const flagsData = [
+  {
+    id: "F-01",
+    severity: "critical",
+    title: "No way to add real money to wallet — new CSP / low-balance CSP cannot top up deposit for devices",
+    oldApp: "add_money_to_wallet view via JusPay gateway. CSP could top up their wallet with real money from their bank any time.",
+    newApp: "Sole credit ingress is COMP_CONNECTION_CREDIT_ISSUED from Compensation OS (triggered on customer recharge). 'Top up deposit' CTA only transfers existing wallet balance → deposit pool. No external money path into wallet exists.",
+    deadEnd: "CSP wants more devices → deposit pool needs top-up → 'Top up deposit' needs wallet balance → wallet balance can only grow from past recharges → if balance is too low or zero, CSP is stuck. No way out.",
+    impact: "Hard business capability regression. New CSPs (no earning history) and slow CSPs (low recharge volume) cannot order additional devices beyond their initial 75 allocation. Breaks the growth path for partners who need to scale. NOT just a UX gap — it's a missing external cash ingress.",
+    verdict: "CRITICAL — needs a decision: (a) re-add JusPay/UPI top-up with a new wallet entry type (e.g., EXTERNAL_TOP_UP), OR (b) introduce direct deposit top-up without wallet as intermediate, OR (c) document that partners grow organically and accept the constraint. Current state has no path.",
+    osReference: "Payment OS §7.1 (sole ingress), §4.6 (cross-ledger transfer)"
+  },
+  {
+    id: "F-02",
+    severity: "high",
+    title: "TDS display completely missing — legal compliance gap",
+    oldApp: "TDS_REFUND actionType (13). Each transaction showed 4 fields: total_income, total_tds, tds_deducted, tds_returned. Inline breakdown in transaction detail view.",
+    newApp: "No TDS entry type in Payment OS §4.4 canonical list. No field in Surface Contract. No 'Tax OS' exists in csp-os-yaml repo. Marked 'out-of-scope' but not delegated anywhere.",
+    impact: "TDS is a legal requirement under the Indian Income Tax Act. Wiom deducts TDS at source on CSP payouts — partners MUST be able to see their TDS breakdown to file income tax returns, reconcile against Form 26AS, and claim refunds. At tax season, if CSPs can't see their TDS, support will be overwhelmed and there's a compliance exposure for Wiom.",
+    verdict: "HIGH — must be added back. This isn't an OS design decision, it's a legal obligation. Needs either (a) a TDS_DEDUCTION / TDS_RETURN entry type in Payment OS, OR (b) a dedicated Tax OS with its own surface, OR (c) the existing Compensation OS to carry TDS fields in credit events.",
+    osReference: "Not in any OS — GAP"
+  },
+  {
+    id: "F-03",
+    severity: "medium",
+    title: "Dedicated withdrawal audit view removed — folded into general ledger filter",
+    oldApp: "Dedicated withdrawal history screen (GET /wallet/withdrawals). Showed bank destination masked, bank reference number, exact timestamps, per-withdrawal audit with outcome (COMPLETED/FAILED + reason).",
+    newApp: "Folded into /wallet/ledger with a filter chip. Withdrawal entries show in the main ledger alongside credits, debits, carry fees. Filter chip exists but navigation is one level deep.",
+    impact: "UX regression for audit/dispute workflows. When a CSP raises a dispute ('I didn't receive my ₹5,000 withdrawal'), they need to quickly find that specific withdrawal with full bank details. A filter chip is functional but slower than a dedicated audit view. Also, the current ledger filter is broken (Bug B-05) — so in practice the filter doesn't even work.",
+    verdict: "FLAG — not a strict regression since a filter exists. Worth discussing: should there be a dedicated 'withdrawals' entry point from the wallet home CTAs? Especially given the filter bug, users may never find their withdrawal history.",
+    osReference: "Old: GET /wallet/withdrawals. New: /wallet/ledger?filter=withdraw (filter currently broken per B-05)"
+  },
+  {
+    id: "F-04",
+    severity: "medium",
+    title: "Bonus subtype visibility lost — Rating / Device / Work / Service bonuses collapsed into one",
+    oldApp: "Three or more distinct actionTypes: RATING_BONUS (18), DEVICE_BONUS (22), WORK_BONUS / SERVICE_BONUS (23). Each had its own detail view, letting CSPs see WHY they were being rewarded.",
+    newApp: "Everything collapses to a single BONUS_CREDIT entry type. No subtype. Reason hidden behind a generic label.",
+    impact: "CSPs were incentivized differently by subtype — do more installations → device bonus, hit rating goals → rating bonus. Collapsing into one loses the motivational signal. 'Why did I get this bonus?' becomes unanswerable at the wallet level. If the Compensation OS dashboard is supposed to show subtypes, that dashboard needs to exist and be accessible to CSPs.",
+    verdict: "FLAG — needs clarity: (a) How many bonus subtypes will exist in the new system? One or many? (b) If many, can the CSP see WHICH subtype? (c) Is the Compensation OS dashboard built and discoverable from the wallet? Currently unclear.",
+    osReference: "Payment OS §4.4 (single BONUS_CREDIT type). Compensation OS §6.3 (tier logic — subtypes defined there but not visible at wallet level)."
+  },
+  {
+    id: "F-05",
+    severity: "low",
+    title: "Installation reward mapping unclear",
+    oldApp: "Installation reward as a discrete actionType (25). Clear label, clear category.",
+    newApp: "No canonical entry type for installation rewards. Ambiguous — could map to BONUS_CREDIT or INTERVENTION_CREDIT depending on Compensation OS classification. Backend decides.",
+    impact: "CSPs doing installations and earning rewards won't know exactly how their installation payout is being classified. If it lands under BONUS_CREDIT, it mixes with other bonuses. If INTERVENTION_CREDIT, it looks like a support credit. Either way, the specific 'I got rewarded for this install' signal is lost.",
+    verdict: "FLAG — minor, depends on whether Compensation OS classifies this cleanly. Worth checking with Compensation team: does installation reward get a distinct reason_code / program_ref?",
+    osReference: "Compensation OS — classification unclear"
+  }
+];
+
+function renderFlags() {
+  const container = document.getElementById('flags-container');
+  let html = '';
+  flagsData.forEach(f => {
+    const sevLabel = f.severity.toUpperCase();
+    html += `<div class="bug-card" data-severity="${f.severity}" style="border-left-color:var(--tag-critical)">
+      <div class="bug-card-header" onclick="toggleBug(this)">
+        <span class="bug-id" style="color:var(--tag-critical)">${f.id}</span>
+        <span class="bug-title">${f.title}</span>
+        <div class="bug-meta">
+          <span class="bug-box-severity sev-${f.severity}">${sevLabel}</span>
+        </div>
+      </div>
+      <div class="bug-card-body">
+        <div class="tc-field"><div class="tc-field-label">Old Partner App</div><div class="tc-field-value">${f.oldApp}</div></div>
+        <div class="tc-field"><div class="tc-field-label">New CSP App</div><div class="tc-field-value">${f.newApp}</div></div>
+        ${f.deadEnd ? `<div class="tc-field"><div class="tc-field-label">Dead End Scenario</div><div class="tc-field-value">${f.deadEnd}</div></div>` : ''}
+        <div class="tc-field"><div class="tc-field-label">Impact</div><div class="tc-field-value">${f.impact}</div></div>
+        <div class="tc-field"><div class="tc-field-label">Verdict</div><div class="tc-field-value">${f.verdict}</div></div>
+        <div class="tc-field"><div class="tc-field-label">OS Reference</div><div class="tc-field-value">${f.osReference}</div></div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+renderFlags();
+</script>
+<script src="./assets/seed-runner.js"></script>
+</body>
+</html>
