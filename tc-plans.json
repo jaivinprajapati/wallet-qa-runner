@@ -8,7 +8,6 @@
     "timestamp_placeholder": "<now>",
     "_comment": "Plan executor on DATASEEDER resolves placeholders at runtime from config + crypto.randomUUID() + new Date().toISOString()."
   },
-
   "defaults": {
     "ui_only": {
       "classification": "ui-only",
@@ -21,10 +20,13 @@
       "classification": "standard",
       "requires_bootstrap": true,
       "steps": [],
-      "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.state == ACTIVE" }
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.state == ACTIVE"
+      }
     }
   },
-
   "common_steps": {
     "bootstrap": {
       "name": "bootstrap",
@@ -40,8 +42,15 @@
       "dataseeder_route": "POST /api/seed/gateway/wallet-add-bank",
       "payload": {
         "path": "/wallet/bank-account",
-        "body": { "bank_name": "HDFC Bank", "account_number": "12345678900001", "ifsc_code": "HDFC0001234", "account_holder_name": "Jaivin Prajapati" },
-        "headers": { "X-Idempotency-Key": "<uuid>" }
+        "body": {
+          "bank_name": "HDFC Bank",
+          "account_number": "12345678900001",
+          "ifsc_code": "HDFC0001234",
+          "account_holder_name": "Jaivin Prajapati"
+        },
+        "headers": {
+          "X-Idempotency-Key": "<uuid>"
+        }
       }
     },
     "deactivate_bank": {
@@ -52,7 +61,9 @@
       "payload": {
         "path": "/wallet/bank-account/deactivate",
         "body": {},
-        "headers": { "X-Idempotency-Key": "<uuid>" }
+        "headers": {
+          "X-Idempotency-Key": "<uuid>"
+        }
       },
       "tolerate_failure": true
     },
@@ -71,7 +82,10 @@
           "type": "FINANCIAL_SUPPORT",
           "created_at": "<now>"
         },
-        "headers": { "X-Source-Service": "csp-capability-intervention-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-capability-intervention-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "carry_fee_100": {
@@ -89,7 +103,10 @@
           "cycle_end": "<now>",
           "drill_down_ref": "tc-seed-<uuid>"
         },
-        "headers": { "X-Source-Service": "csp-asset-custody-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-asset-custody-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "liability_large": {
@@ -107,7 +124,10 @@
           "cycle_end": "<now>",
           "drill_down_ref": "tc-liability-<uuid>"
         },
-        "headers": { "X-Source-Service": "csp-asset-custody-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-asset-custody-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "posture_hold": {
@@ -125,7 +145,10 @@
           "changed_at": "<now>",
           "trigger_event_ref": "tc-seed-<uuid>"
         },
-        "headers": { "X-Source-Service": "csp-compensation-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-compensation-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "posture_bonus_suspended": {
@@ -143,7 +166,10 @@
           "changed_at": "<now>",
           "trigger_event_ref": "tc-seed-<uuid>"
         },
-        "headers": { "X-Source-Service": "csp-compensation-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-compensation-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "posture_frozen": {
@@ -161,7 +187,10 @@
           "changed_at": "<now>",
           "trigger_event_ref": "tc-seed-<uuid>"
         },
-        "headers": { "X-Source-Service": "csp-compensation-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-compensation-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "posture_full": {
@@ -179,7 +208,10 @@
           "changed_at": "<now>",
           "trigger_event_ref": "tc-seed-<uuid>"
         },
-        "headers": { "X-Source-Service": "csp-compensation-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-compensation-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "exit_tranche_1": {
@@ -198,7 +230,10 @@
           "correlation_id": "<uuid>",
           "triggered_at": "<now>"
         },
-        "headers": { "X-Source-Service": "csp-exit-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-exit-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "exit_tranche_2": {
@@ -217,7 +252,10 @@
           "correlation_id": "<uuid>",
           "triggered_at": "<now>"
         },
-        "headers": { "X-Source-Service": "csp-exit-service", "X-Schema-Version": "1.0" }
+        "headers": {
+          "X-Source-Service": "csp-exit-service",
+          "X-Schema-Version": "1.0"
+        }
       }
     },
     "sql_wallet_to_active": {
@@ -225,7 +263,9 @@
       "type": "sql",
       "description": "Design limitation — SETTLING/CLOSED has no event recovery. Reset wallet to ACTIVE in payment_settlement_db.",
       "dataseeder_route": "POST /api/seed/sql/wallet-state",
-      "payload": { "target_state": "ACTIVE" },
+      "payload": {
+        "target_state": "ACTIVE"
+      },
       "sql_reason": "Wallet state machine is one-way: SETTLING → {CLOSED}, CLOSED is terminal."
     },
     "sql_wallet_to_hold": {
@@ -233,7 +273,9 @@
       "type": "sql",
       "description": "Flip wallet to HOLD via SQL (faster than 2-event chain for test setup)",
       "dataseeder_route": "POST /api/seed/sql/wallet-state",
-      "payload": { "target_state": "HOLD" },
+      "payload": {
+        "target_state": "HOLD"
+      },
       "sql_reason": "Test setup shortcut; event path also works via posture_hold step."
     },
     "sql_wallet_to_frozen": {
@@ -241,7 +283,9 @@
       "type": "sql",
       "description": "Flip wallet to FROZEN via SQL (shortcut)",
       "dataseeder_route": "POST /api/seed/sql/wallet-state",
-      "payload": { "target_state": "FROZEN" },
+      "payload": {
+        "target_state": "FROZEN"
+      },
       "sql_reason": "Test setup shortcut; event path also works via posture_bonus_suspended + posture_frozen."
     },
     "sql_wallet_drain_balance": {
@@ -249,145 +293,1162 @@
       "type": "sql",
       "description": "Set wallet_balance = 0 for zero-balance TCs",
       "dataseeder_route": "POST /api/seed/sql/wallet-balance",
-      "payload": { "balance_paise": 0 },
+      "payload": {
+        "balance_paise": 0
+      },
       "sql_reason": "No event produces a clean 0 balance; practical shortcut for TCs testing zero-balance states."
     }
   },
-
   "plans": {
-    "FLOW-1": { "classification": "ui-only", "title": "First time opening wallet (new CSP)", "steps": ["bootstrap", "deactivate_bank", "sql_wallet_drain_balance"], "notes": "Fresh CSP feel — bootstrap, no bank, 0 balance. Manual walkthrough." },
-    "FLOW-2": { "classification": "standard", "title": "Kitne paise hain? (daily check-in)", "steps": ["bootstrap", "credit_500", "credit_500"], "notes": "Some balance + last credit. Note: B-06 — last_credit always null." },
-    "FLOW-3": { "classification": "standard", "title": "Withdrawal (the primary action)", "steps": ["bootstrap", "add_bank_hdfc", "credit_500", "credit_500"], "notes": "Full withdrawal flow — needs bank + balance. Verify B-01 (idempotency) is visible." },
-    "FLOW-4": { "classification": "standard", "title": "Kya kata? (investigating a deduction)", "steps": ["bootstrap", "credit_500", "carry_fee_100", "carry_fee_100"], "notes": "Carry-fee deductions + credits for ledger investigation." },
-    "FLOW-5": { "classification": "standard", "title": "Deposit check (device security)", "steps": ["bootstrap", "add_bank_hdfc"], "notes": "Deposit ledger visibility. Note: seeding DEVICE_RETURN_CREDIT requires real device flow (TC-O-062)." },
-    "FLOW-6": { "classification": "standard", "title": "Replace bank account", "steps": ["bootstrap", "add_bank_hdfc"], "notes": "Then manually replace with a new bank in the app — seeds HDFC, app flow will SUPERSEDE it." },
-    "FLOW-7": { "classification": "standard", "title": "Top up deposit from wallet", "steps": ["bootstrap", "credit_500", "credit_500"], "notes": "Needs wallet balance; manually execute transfer in app." },
-    "FLOW-8": { "classification": "state-rotation", "title": "Frozen wallet experience", "steps": ["bootstrap", "posture_bonus_suspended", "posture_frozen"], "notes": "Walks wallet to FROZEN. Revert via posture_full after test.", "known_bugs": [] },
-
-    "TC-O-001": { "classification": "standard", "title": "Wallet Home displays ACTIVE state correctly", "steps": ["bootstrap"], "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.state == ACTIVE" } },
-    "TC-O-002": { "classification": "state-rotation", "title": "Wallet Home displays HOLD state correctly", "steps": ["bootstrap", "posture_hold"], "revert_after": ["posture_full"], "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.state == HOLD" } },
-    "TC-O-003": { "classification": "state-rotation", "title": "Wallet Home displays FROZEN state correctly", "steps": ["bootstrap", "posture_bonus_suspended", "posture_frozen"], "revert_after": ["sql_wallet_to_active"], "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.state == FROZEN" } },
-    "TC-O-004": { "classification": "state-rotation", "title": "Wallet Home displays SETTLING state correctly", "steps": ["bootstrap", "exit_tranche_1"], "revert_after": ["sql_wallet_to_active"], "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.state == SETTLING" }, "known_bugs": ["D-04"] },
-    "TC-O-005": { "classification": "state-rotation", "title": "Wallet Home displays CLOSED state correctly", "steps": ["bootstrap", "exit_tranche_1", "exit_tranche_2"], "revert_after": ["sql_wallet_to_active"], "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.state == CLOSED" }, "known_bugs": ["B-07", "D-04"] },
-
-    "TC-O-006": { "classification": "standard", "title": "Bank account ACTIVE state displays correctly", "steps": ["bootstrap", "add_bank_hdfc"], "verification": { "type": "gateway", "path": "/wallet/bank-account", "assert": "bank_account.state == ACTIVE" } },
-    "TC-O-007": { "classification": "standard", "title": "Bank account empty state (no account)", "steps": ["bootstrap", "deactivate_bank"], "verification": { "type": "gateway", "path": "/wallet/bank-account", "assert": "bank_account == null" } },
-    "TC-O-008": { "classification": "standard", "title": "Single active bank account invariant", "steps": ["bootstrap", "add_bank_hdfc", "add_bank_hdfc"], "notes": "Second add should SUPERSEDE the first." },
-    "TC-O-009": { "classification": "standard", "title": "Wallet balance displayed correctly", "steps": ["bootstrap", "credit_500", "credit_500"] },
-    "TC-O-010": { "classification": "standard", "title": "Liability section displays when liability > 0", "steps": ["bootstrap", "liability_large"], "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.liability.balance_paise > 0" } },
-    "TC-O-011": { "classification": "standard", "title": "Liability section hidden when liability = 0", "steps": ["bootstrap"], "verification": { "type": "gateway", "path": "/wallet/home", "assert": "wallet.liability.balance_paise == 0" } },
-    "TC-O-012": { "classification": "standard", "title": "Withdrawal eligibility fields displayed", "steps": ["bootstrap", "add_bank_hdfc"] },
-    "TC-O-013": { "classification": "standard", "title": "Current cycle summary displays correctly", "steps": ["bootstrap"], "known_bugs": ["B-12"], "notes": "Cycle summary always returns zeros (B-12) — can't seed BASE_PAYOUT via event (D-09)." },
-    "TC-O-014": { "classification": "standard", "title": "Deposit summary on Wallet Home", "steps": ["bootstrap"] },
-    "TC-O-015": { "classification": "standard", "title": "Bank account summary on Wallet Home", "steps": ["bootstrap", "add_bank_hdfc"] },
-    "TC-O-016": { "classification": "standard", "title": "Last credit entry on Wallet Home", "steps": ["bootstrap", "credit_500"], "known_bugs": ["B-06"], "notes": "B-06: last_credit always null even after credits." },
-    "TC-O-017": { "classification": "standard", "title": "Wallet and deposit as separate cards", "steps": ["bootstrap"] },
-
-    "TC-O-018": { "classification": "standard", "title": "Successful withdrawal — happy path", "steps": ["bootstrap", "add_bank_hdfc", "credit_500", "credit_500"], "notes": "Then manually execute withdrawal in app. B-01 idempotency applies." },
-    "TC-O-019": { "classification": "standard", "title": "Withdrawal — bank failure rollback", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "notes": "Requires bank simulator that returns FAILED. May not be reproducible in QA without backend config." },
-    "TC-O-020": { "classification": "standard", "title": "Withdrawal blocked — not withdrawal day", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "notes": "Today may or may not be withdrawal day per P175. Not reliably seedable — test when non-withdrawal day." },
-    "TC-O-021": { "classification": "bug-blocked", "title": "Withdrawal blocked — daily limit reached", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "known_bugs": ["B-02"], "notes": "Daily limit not enforced (B-02). Cannot seed meaningful 'limit reached' state." },
-    "TC-O-022": { "classification": "standard", "title": "Withdrawal blocked — no bank account", "steps": ["bootstrap", "deactivate_bank", "credit_500"] },
-    "TC-O-023": { "classification": "state-rotation", "title": "Withdrawal blocked — wallet HOLD", "steps": ["bootstrap", "add_bank_hdfc", "credit_500", "posture_hold"], "revert_after": ["posture_full"] },
-    "TC-O-024": { "classification": "state-rotation", "title": "Withdrawal blocked — wallet FROZEN", "steps": ["bootstrap", "add_bank_hdfc", "credit_500", "posture_bonus_suspended", "posture_frozen"], "revert_after": ["sql_wallet_to_active"] },
-    "TC-O-025": { "classification": "standard", "title": "Withdrawal blocked — zero balance", "steps": ["bootstrap", "add_bank_hdfc", "sql_wallet_drain_balance"] },
-    "TC-O-026": { "classification": "ui-only", "title": "Withdrawal — amount zero/negative rejected", "notes": "Client-side validation. Just need ACTIVE wallet + bank to open the form." },
-    "TC-O-027": { "classification": "ui-only", "title": "Withdrawal — amount exceeds balance rejected", "notes": "Client-side validation." },
-    "TC-O-028": { "classification": "standard", "title": "Withdrawal — Owner only (Admin hidden)", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "notes": "Need Admin JWT to truly test. Skill has only OWNER JWT." },
-    "TC-O-029": { "classification": "standard", "title": "No pending/queued withdrawal state ever", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "known_bugs": ["B-01"], "notes": "B-01 idempotency bug means duplicates appear — test should observe the bug." },
-
-    "TC-O-030": { "classification": "standard", "title": "Successful transfer wallet→deposit", "steps": ["bootstrap", "credit_500", "credit_500"] },
-    "TC-O-031": { "classification": "state-rotation", "title": "Transfer blocked — wallet not ACTIVE", "steps": ["bootstrap", "credit_500", "posture_hold"], "revert_after": ["posture_full"] },
-    "TC-O-032": { "classification": "ui-only", "title": "Transfer blocked — insufficient balance", "notes": "Client-side validation." },
-    "TC-O-033": { "classification": "ui-only", "title": "Transfer — amount must be positive", "notes": "Client-side validation." },
-    "TC-O-034": { "classification": "standard", "title": "Transfer — Owner AND Admin allowed", "steps": ["bootstrap", "credit_500"], "notes": "Admin JWT required for full coverage." },
-
-    "TC-O-035": { "classification": "standard", "title": "Add bank — happy path (first account)", "steps": ["bootstrap", "deactivate_bank"], "notes": "After seed: empty bank → manually add in app. OR use the seed to add via API." },
-    "TC-O-036": { "classification": "standard", "title": "Replace bank — supersedes existing", "steps": ["bootstrap", "add_bank_hdfc"], "notes": "Already has a bank; manually replace in app." },
-    "TC-O-037": { "classification": "standard", "title": "Deactivate bank — happy path", "steps": ["bootstrap", "add_bank_hdfc"] },
-    "TC-O-038": { "classification": "ui-only", "title": "Bank add — verification failure", "notes": "Client supplies invalid IFSC; form handles rejection." },
-    "TC-O-039": { "classification": "state-rotation", "title": "Bank ops blocked in SETTLING", "steps": ["bootstrap", "add_bank_hdfc", "exit_tranche_1"], "revert_after": ["sql_wallet_to_active"], "known_bugs": ["B-03"], "notes": "B-03: bank add actually SUCCEEDS in SETTLING (security hole). Test should fail the bug." },
-    "TC-O-040": { "classification": "state-rotation", "title": "Bank ops blocked in CLOSED", "steps": ["bootstrap", "add_bank_hdfc", "exit_tranche_1", "exit_tranche_2"], "revert_after": ["sql_wallet_to_active"] },
-    "TC-O-041": { "classification": "standard", "title": "Bank ops — Owner only", "steps": ["bootstrap", "add_bank_hdfc"], "notes": "Admin JWT required for full coverage." },
-
-    "TC-O-042": { "classification": "standard", "title": "Ledger shows all 9 entry types", "steps": ["bootstrap", "credit_500", "carry_fee_100", "credit_500", "liability_large"], "known_bugs": ["B-04", "B-05", "B-09", "D-09"], "notes": "Can't seed BASE_PAYOUT/BONUS_CREDIT (D-09). Gateway read broken (B-04). Use DB verification." },
-    "TC-O-043": { "classification": "standard", "title": "Ledger withdrawal entry shows outcome", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "notes": "Execute withdrawal manually in app to get WITHDRAWAL entry." },
-    "TC-O-044": { "classification": "bug-blocked", "title": "Ledger pagination", "steps": ["bootstrap", "credit_500", "credit_500", "carry_fee_100", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500"], "known_bugs": ["B-04"], "notes": "Seeds 20+ entries but B-04 causes gateway to return 1 entry + has_more=false. App Load More won't render." },
-    "TC-O-045": { "classification": "bug-blocked", "title": "Ledger filtering", "steps": ["bootstrap", "credit_500", "carry_fee_100"], "known_bugs": ["B-05"], "notes": "Filter non-functional — same entry appears in all tabs." },
-    "TC-O-046": { "classification": "standard", "title": "Ledger date grouping", "steps": ["bootstrap", "credit_500", "carry_fee_100", "credit_500"] },
-
-    "TC-O-047": { "classification": "standard", "title": "Deposit shows all 9 entry types", "steps": ["bootstrap"], "notes": "Seeding full deposit variety requires device lifecycle (ISSUED/RETURN/DAMAGE/LOSS) — multi-step device flow. See TC-O-062 for partial." },
-    "TC-O-048": { "classification": "standard", "title": "Deposit entry cash_status pill", "steps": ["bootstrap"], "notes": "Needs DEVICE_RETURN_CREDIT entry. Requires device flow — see TC-O-062." },
-    "TC-O-049": { "classification": "standard", "title": "Deposit collateral explainer", "steps": ["bootstrap"], "known_bugs": ["B-11"] },
-    "TC-O-050": { "classification": "standard", "title": "Deposit device counts", "steps": ["bootstrap"], "notes": "Device count seeding requires real device flow via asset-custody." },
-
-    "TC-O-051": { "classification": "standard", "title": "Owner sees all CTAs when eligible", "steps": ["bootstrap", "add_bank_hdfc", "credit_500", "credit_500"], "known_bugs": ["B-08"] },
-    "TC-O-052": { "classification": "standard", "title": "Admin sees read-only — no mutation CTAs", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "notes": "Admin JWT required." },
-
-    "TC-O-053": { "classification": "state-rotation", "title": "ACTIVE → HOLD on posture change", "steps": ["bootstrap", "add_bank_hdfc", "credit_500", "posture_hold"], "revert_after": ["posture_full"] },
-    "TC-O-054": { "classification": "state-rotation", "title": "HOLD → ACTIVE on posture recovery", "steps": ["bootstrap", "posture_hold", "posture_full"] },
-    "TC-O-055": { "classification": "state-rotation", "title": "Any → SETTLING on exit trigger", "steps": ["bootstrap", "exit_tranche_1"], "revert_after": ["sql_wallet_to_active"], "known_bugs": ["D-04"] },
-    "TC-O-056": { "classification": "state-rotation", "title": "SETTLING → CLOSED on exit completion", "steps": ["bootstrap", "exit_tranche_1", "exit_tranche_2"], "revert_after": ["sql_wallet_to_active"], "known_bugs": ["D-04", "B-07"] },
-
-    "TC-O-057": { "classification": "bug-blocked", "title": "BASE_PAYOUT credit in ledger after event", "steps": ["bootstrap"], "known_bugs": ["D-09"], "notes": "No event path — no /events/connection-credit-issued handler on payment-settlement. SQL-only or wait for backend." },
-    "TC-O-058": { "classification": "standard", "title": "CARRY_FEE debit in ledger", "steps": ["bootstrap", "carry_fee_100"] },
-    "TC-O-059": { "classification": "state-rotation", "title": "Posture → FROZEN triggers state update", "steps": ["bootstrap", "posture_bonus_suspended", "posture_frozen"], "revert_after": ["sql_wallet_to_active"] },
-    "TC-O-060": { "classification": "standard", "title": "WITHDRAWAL_COMPLETED surfaces", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "notes": "Execute withdrawal in app." },
-    "TC-O-061": { "classification": "standard", "title": "WITHDRAWAL_FAILED surfaces", "steps": ["bootstrap", "add_bank_hdfc", "credit_500"], "notes": "Requires bank simulator returning FAILED." },
-    "TC-O-062": { "classification": "standard", "title": "DEVICE_RETURN_CREDIT in deposit", "steps": ["bootstrap"], "notes": "Requires full device lifecycle — deferred until netbox seeder is re-enabled." },
-
-    "TC-O-063": { "classification": "ui-only", "title": "App has zero business logic", "notes": "Architecture audit — no seeding." },
-    "TC-O-064": { "classification": "ui-only", "title": "Amounts are server-formatted", "notes": "Architecture audit." },
-    "TC-O-065": { "classification": "ui-only", "title": "Ledger order is server-determined", "notes": "Architecture audit." },
-
-    "TC-C-001": { "classification": "ui-only", "title": "Wallet Home loading shimmer" },
-    "TC-C-002": { "classification": "ui-only", "title": "Wallet Home error with retry", "notes": "Requires gateway down or killed. Not seedable from data." },
-    "TC-C-003": { "classification": "ui-only", "title": "Ledger empty state" },
-    "TC-C-004": { "classification": "ui-only", "title": "Ledger loading shimmer" },
-    "TC-C-005": { "classification": "ui-only", "title": "Deposit loading shimmer" },
-    "TC-C-006": { "classification": "ui-only", "title": "Bank Account loading shimmer" },
-    "TC-C-007": { "classification": "ui-only", "title": "Navigate Home → Ledger via View All" },
-    "TC-C-008": { "classification": "ui-only", "title": "Navigate Home → Deposit Detail" },
-    "TC-C-009": { "classification": "ui-only", "title": "Navigate Home → Bank Account" },
-    "TC-C-010": { "classification": "ui-only", "title": "Navigate Home → Withdraw flow" },
-    "TC-C-011": { "classification": "ui-only", "title": "Navigate Home → Transfer flow" },
-    "TC-C-012": { "classification": "standard", "title": "Navigate Bank → Add Bank flow", "steps": ["bootstrap", "deactivate_bank"] },
-    "TC-C-013": { "classification": "standard", "title": "Navigate Bank → Deactivate sheet", "steps": ["bootstrap", "add_bank_hdfc"] },
-    "TC-C-014": { "classification": "ui-only", "title": "Withdraw quick amount buttons" },
-    "TC-C-015": { "classification": "ui-only", "title": "Withdraw confirm shows balance-after" },
-    "TC-C-016": { "classification": "ui-only", "title": "Withdraw cancel from confirm" },
-    "TC-C-017": { "classification": "ui-only", "title": "Withdraw success auto-return 3s" },
-    "TC-C-018": { "classification": "ui-only", "title": "Withdraw success manual return" },
-    "TC-C-019": { "classification": "ui-only", "title": "Withdraw failure shows error + re-displays input" },
-    "TC-C-020": { "classification": "ui-only", "title": "Withdraw back from success refreshes home" },
-    "TC-C-021": { "classification": "ui-only", "title": "Transfer quick amount buttons" },
-    "TC-C-022": { "classification": "ui-only", "title": "Transfer confirm shows both balances" },
-    "TC-C-023": { "classification": "ui-only", "title": "Transfer success auto-return 3s" },
-    "TC-C-024": { "classification": "ui-only", "title": "Transfer info block explains one-way" },
-    "TC-C-025": { "classification": "ui-only", "title": "Add Bank all fields required" },
-    "TC-C-026": { "classification": "ui-only", "title": "Add Bank IFSC auto-uppercase" },
-    "TC-C-027": { "classification": "ui-only", "title": "Add Bank confirm penny drop message" },
-    "TC-C-028": { "classification": "standard", "title": "Add Bank success message differs replace vs first", "steps": ["bootstrap", "deactivate_bank"], "notes": "First add shows 'Ab withdraw'; second (replace) shows 'Purana hata diya'." },
-    "TC-C-029": { "classification": "standard", "title": "Deactivate warning block visible", "steps": ["bootstrap", "add_bank_hdfc"] },
-    "TC-C-030": { "classification": "standard", "title": "Deactivate cancel dismisses", "steps": ["bootstrap", "add_bank_hdfc"] },
-    "TC-C-031": { "classification": "standard", "title": "Deactivate success toast + refresh", "steps": ["bootstrap", "add_bank_hdfc"] },
-    "TC-C-032": { "classification": "standard", "title": "Ledger expand/collapse single selection", "steps": ["bootstrap", "credit_500", "carry_fee_100"] },
-    "TC-C-033": { "classification": "bug-blocked", "title": "Ledger Load More button", "steps": ["bootstrap", "credit_500", "credit_500", "carry_fee_100", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500", "credit_500", "carry_fee_100", "credit_500"], "known_bugs": ["B-04"] },
-    "TC-C-034": { "classification": "bug-blocked", "title": "Ledger filter resets pagination", "steps": ["bootstrap"], "known_bugs": ["B-05"] },
-    "TC-C-035": { "classification": "state-rotation", "title": "CLOSED shows exit_financial_status", "steps": ["bootstrap", "exit_tranche_1", "exit_tranche_2"], "revert_after": ["sql_wallet_to_active"], "known_bugs": ["B-07"] },
-    "TC-C-036": { "classification": "state-rotation", "title": "SETTLING/CLOSED hides secondary sections", "steps": ["bootstrap", "exit_tranche_1"], "revert_after": ["sql_wallet_to_active"] },
-    "TC-C-037": { "classification": "ui-only", "title": "Toast messages appear and auto-dismiss" },
-    "TC-C-038": { "classification": "standard", "title": "Deposit Top Up CTA when eligible", "steps": ["bootstrap", "credit_500"] },
-    "TC-C-039": { "classification": "state-rotation", "title": "Deposit Top Up hidden when not ACTIVE", "steps": ["bootstrap", "posture_hold"], "revert_after": ["posture_full"] },
-    "TC-C-040": { "classification": "ui-only", "title": "Debug panel scenario selectors", "notes": "Debug panel toggles UI scenarios — no real backend state mutation." },
-    "TC-C-041": { "classification": "ui-only", "title": "Debug panel event triggers", "notes": "Debug panel — no real event fire." },
-    "TC-C-042": { "classification": "ui-only", "title": "Recent activity row tap — does nothing", "notes": "Stub element (B-14)." },
-    "TC-C-043": { "classification": "ui-only", "title": "Cycle Details CTA — does nothing", "notes": "Stub element (B-13)." },
-    "TC-C-044": { "classification": "ui-only", "title": "Withdraw help link — looks clickable, no action", "notes": "Stub element (B-15)." },
-    "TC-C-045": { "classification": "ui-only", "title": "Add Bank help link — looks clickable, no action", "notes": "Stub element (B-16)." },
-    "TC-C-046": { "classification": "ui-only", "title": "Transfer back from SUCCESS refreshes home + deposit" },
-    "TC-C-047": { "classification": "ui-only", "title": "Ledger error state with retry" },
-    "TC-C-048": { "classification": "ui-only", "title": "Deposit error state with retry" },
-    "TC-C-049": { "classification": "ui-only", "title": "Bank Account error state with retry" }
+    "FLOW-1": {
+      "classification": "ui-only",
+      "title": "First time opening wallet (new CSP)",
+      "steps": [
+        "deactivate_bank",
+        "sql_wallet_drain_balance"
+      ],
+      "notes": "Fresh CSP feel — bootstrap, no bank, 0 balance. Manual walkthrough.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "FLOW-2": {
+      "classification": "standard",
+      "title": "Kitne paise hain? (daily check-in)",
+      "steps": [
+        "credit_500",
+        "credit_500"
+      ],
+      "notes": "Some balance + last credit. Note: B-06 — last_credit always null.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "FLOW-3": {
+      "classification": "standard",
+      "title": "Withdrawal (the primary action)",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500",
+        "credit_500"
+      ],
+      "notes": "Full withdrawal flow — needs bank + balance. Verify B-01 (idempotency) is visible.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "FLOW-4": {
+      "classification": "standard",
+      "title": "Kya kata? (investigating a deduction)",
+      "steps": [
+        "credit_500",
+        "carry_fee_100",
+        "carry_fee_100"
+      ],
+      "notes": "Carry-fee deductions + credits for ledger investigation.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "FLOW-5": {
+      "classification": "standard",
+      "title": "Deposit check (device security)",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "notes": "Deposit ledger visibility. Note: seeding DEVICE_RETURN_CREDIT requires real device flow (TC-O-062).",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "FLOW-6": {
+      "classification": "standard",
+      "title": "Replace bank account",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "notes": "Then manually replace with a new bank in the app — seeds HDFC, app flow will SUPERSEDE it.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "FLOW-7": {
+      "classification": "standard",
+      "title": "Top up deposit from wallet",
+      "steps": [
+        "credit_500",
+        "credit_500"
+      ],
+      "notes": "Needs wallet balance; manually execute transfer in app.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "FLOW-8": {
+      "classification": "state-rotation",
+      "title": "Frozen wallet experience",
+      "steps": [],
+      "notes": "Walks wallet to FROZEN. Revert via posture_full after test.",
+      "known_bugs": [],
+      "precondition": {
+        "wallet_state": "FROZEN"
+      }
+    },
+    "TC-O-001": {
+      "classification": "standard",
+      "title": "Wallet Home displays ACTIVE state correctly",
+      "steps": [],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.state == ACTIVE"
+      },
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-002": {
+      "classification": "state-rotation",
+      "title": "Wallet Home displays HOLD state correctly",
+      "steps": [],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.state == HOLD"
+      },
+      "precondition": {
+        "wallet_state": "HOLD"
+      }
+    },
+    "TC-O-003": {
+      "classification": "state-rotation",
+      "title": "Wallet Home displays FROZEN state correctly",
+      "steps": [],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.state == FROZEN"
+      },
+      "precondition": {
+        "wallet_state": "FROZEN"
+      }
+    },
+    "TC-O-004": {
+      "classification": "state-rotation",
+      "title": "Wallet Home displays SETTLING state correctly",
+      "steps": [],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.state == SETTLING"
+      },
+      "known_bugs": [
+        "D-04"
+      ],
+      "precondition": {
+        "wallet_state": "SETTLING"
+      }
+    },
+    "TC-O-005": {
+      "classification": "state-rotation",
+      "title": "Wallet Home displays CLOSED state correctly",
+      "steps": [],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.state == CLOSED"
+      },
+      "known_bugs": [
+        "B-07",
+        "D-04"
+      ],
+      "precondition": {
+        "wallet_state": "CLOSED"
+      }
+    },
+    "TC-O-006": {
+      "classification": "standard",
+      "title": "Bank account ACTIVE state displays correctly",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/bank-account",
+        "assert": "bank_account.state == ACTIVE"
+      },
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-007": {
+      "classification": "standard",
+      "title": "Bank account empty state (no account)",
+      "steps": [
+        "deactivate_bank"
+      ],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/bank-account",
+        "assert": "bank_account == null"
+      },
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-008": {
+      "classification": "standard",
+      "title": "Single active bank account invariant",
+      "steps": [
+        "add_bank_hdfc",
+        "add_bank_hdfc"
+      ],
+      "notes": "Second add should SUPERSEDE the first.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-009": {
+      "classification": "standard",
+      "title": "Wallet balance displayed correctly",
+      "steps": [
+        "credit_500",
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-010": {
+      "classification": "standard",
+      "title": "Liability section displays when liability > 0",
+      "steps": [
+        "liability_large"
+      ],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.liability.balance_paise > 0"
+      },
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-011": {
+      "classification": "standard",
+      "title": "Liability section hidden when liability = 0",
+      "steps": [],
+      "verification": {
+        "type": "gateway",
+        "path": "/wallet/home",
+        "assert": "wallet.liability.balance_paise == 0"
+      },
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-012": {
+      "classification": "standard",
+      "title": "Withdrawal eligibility fields displayed",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-013": {
+      "classification": "standard",
+      "title": "Current cycle summary displays correctly",
+      "steps": [],
+      "known_bugs": [
+        "B-12"
+      ],
+      "notes": "Cycle summary always returns zeros (B-12) — can't seed BASE_PAYOUT via event (D-09).",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-014": {
+      "classification": "standard",
+      "title": "Deposit summary on Wallet Home",
+      "steps": [],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-015": {
+      "classification": "standard",
+      "title": "Bank account summary on Wallet Home",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-016": {
+      "classification": "standard",
+      "title": "Last credit entry on Wallet Home",
+      "steps": [
+        "credit_500"
+      ],
+      "known_bugs": [
+        "B-06"
+      ],
+      "notes": "B-06: last_credit always null even after credits.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-017": {
+      "classification": "standard",
+      "title": "Wallet and deposit as separate cards",
+      "steps": [],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-018": {
+      "classification": "standard",
+      "title": "Successful withdrawal — happy path",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500",
+        "credit_500"
+      ],
+      "notes": "Then manually execute withdrawal in app. B-01 idempotency applies.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-019": {
+      "classification": "standard",
+      "title": "Withdrawal — bank failure rollback",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "notes": "Requires bank simulator that returns FAILED. May not be reproducible in QA without backend config.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-020": {
+      "classification": "standard",
+      "title": "Withdrawal blocked — not withdrawal day",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "notes": "Today may or may not be withdrawal day per P175. Not reliably seedable — test when non-withdrawal day.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-021": {
+      "classification": "bug-blocked",
+      "title": "Withdrawal blocked — daily limit reached",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "known_bugs": [
+        "B-02"
+      ],
+      "notes": "Daily limit not enforced (B-02). Cannot seed meaningful 'limit reached' state.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-022": {
+      "classification": "standard",
+      "title": "Withdrawal blocked — no bank account",
+      "steps": [
+        "deactivate_bank",
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-023": {
+      "classification": "state-rotation",
+      "title": "Withdrawal blocked — wallet HOLD",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "HOLD"
+      }
+    },
+    "TC-O-024": {
+      "classification": "state-rotation",
+      "title": "Withdrawal blocked — wallet FROZEN",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "FROZEN"
+      }
+    },
+    "TC-O-025": {
+      "classification": "standard",
+      "title": "Withdrawal blocked — zero balance",
+      "steps": [
+        "add_bank_hdfc",
+        "sql_wallet_drain_balance"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-026": {
+      "classification": "ui-only",
+      "title": "Withdrawal — amount zero/negative rejected",
+      "notes": "Client-side validation. Just need ACTIVE wallet + bank to open the form.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-027": {
+      "classification": "ui-only",
+      "title": "Withdrawal — amount exceeds balance rejected",
+      "notes": "Client-side validation.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-028": {
+      "classification": "standard",
+      "title": "Withdrawal — Owner only (Admin hidden)",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "notes": "Need Admin JWT to truly test. Skill has only OWNER JWT.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-029": {
+      "classification": "standard",
+      "title": "No pending/queued withdrawal state ever",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "known_bugs": [
+        "B-01"
+      ],
+      "notes": "B-01 idempotency bug means duplicates appear — test should observe the bug.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-030": {
+      "classification": "standard",
+      "title": "Successful transfer wallet→deposit",
+      "steps": [
+        "credit_500",
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-031": {
+      "classification": "state-rotation",
+      "title": "Transfer blocked — wallet not ACTIVE",
+      "steps": [
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "HOLD"
+      }
+    },
+    "TC-O-032": {
+      "classification": "ui-only",
+      "title": "Transfer blocked — insufficient balance",
+      "notes": "Client-side validation.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-033": {
+      "classification": "ui-only",
+      "title": "Transfer — amount must be positive",
+      "notes": "Client-side validation.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-034": {
+      "classification": "standard",
+      "title": "Transfer — Owner AND Admin allowed",
+      "steps": [
+        "credit_500"
+      ],
+      "notes": "Admin JWT required for full coverage.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-035": {
+      "classification": "standard",
+      "title": "Add bank — happy path (first account)",
+      "steps": [
+        "deactivate_bank"
+      ],
+      "notes": "After seed: empty bank → manually add in app. OR use the seed to add via API.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-036": {
+      "classification": "standard",
+      "title": "Replace bank — supersedes existing",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "notes": "Already has a bank; manually replace in app.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-037": {
+      "classification": "standard",
+      "title": "Deactivate bank — happy path",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-038": {
+      "classification": "ui-only",
+      "title": "Bank add — verification failure",
+      "notes": "Client supplies invalid IFSC; form handles rejection.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-039": {
+      "classification": "state-rotation",
+      "title": "Bank ops blocked in SETTLING",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "known_bugs": [
+        "B-03"
+      ],
+      "notes": "B-03: bank add actually SUCCEEDS in SETTLING (security hole). Test should fail the bug.",
+      "precondition": {
+        "wallet_state": "SETTLING"
+      }
+    },
+    "TC-O-040": {
+      "classification": "state-rotation",
+      "title": "Bank ops blocked in CLOSED",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "CLOSED"
+      }
+    },
+    "TC-O-041": {
+      "classification": "standard",
+      "title": "Bank ops — Owner only",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "notes": "Admin JWT required for full coverage.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-042": {
+      "classification": "standard",
+      "title": "Ledger shows all 9 entry types",
+      "steps": [
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "liability_large"
+      ],
+      "known_bugs": [
+        "B-04",
+        "B-05",
+        "B-09",
+        "D-09"
+      ],
+      "notes": "Can't seed BASE_PAYOUT/BONUS_CREDIT (D-09). Gateway read broken (B-04). Use DB verification.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-043": {
+      "classification": "standard",
+      "title": "Ledger withdrawal entry shows outcome",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "notes": "Execute withdrawal manually in app to get WITHDRAWAL entry.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-044": {
+      "classification": "bug-blocked",
+      "title": "Ledger pagination",
+      "steps": [
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500"
+      ],
+      "known_bugs": [
+        "B-04"
+      ],
+      "notes": "Seeds 20+ entries but B-04 causes gateway to return 1 entry + has_more=false. App Load More won't render.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-045": {
+      "classification": "bug-blocked",
+      "title": "Ledger filtering",
+      "steps": [
+        "credit_500",
+        "carry_fee_100"
+      ],
+      "known_bugs": [
+        "B-05"
+      ],
+      "notes": "Filter non-functional — same entry appears in all tabs.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-046": {
+      "classification": "standard",
+      "title": "Ledger date grouping",
+      "steps": [
+        "credit_500",
+        "carry_fee_100",
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-047": {
+      "classification": "standard",
+      "title": "Deposit shows all 9 entry types",
+      "steps": [],
+      "notes": "Seeding full deposit variety requires device lifecycle (ISSUED/RETURN/DAMAGE/LOSS) — multi-step device flow. See TC-O-062 for partial.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-048": {
+      "classification": "standard",
+      "title": "Deposit entry cash_status pill",
+      "steps": [],
+      "notes": "Needs DEVICE_RETURN_CREDIT entry. Requires device flow — see TC-O-062.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-049": {
+      "classification": "standard",
+      "title": "Deposit collateral explainer",
+      "steps": [],
+      "known_bugs": [
+        "B-11"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-050": {
+      "classification": "standard",
+      "title": "Deposit device counts",
+      "steps": [],
+      "notes": "Device count seeding requires real device flow via asset-custody.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-051": {
+      "classification": "standard",
+      "title": "Owner sees all CTAs when eligible",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500",
+        "credit_500"
+      ],
+      "known_bugs": [
+        "B-08"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-052": {
+      "classification": "standard",
+      "title": "Admin sees read-only — no mutation CTAs",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "notes": "Admin JWT required.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-053": {
+      "classification": "state-rotation",
+      "title": "ACTIVE → HOLD on posture change",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "HOLD"
+      }
+    },
+    "TC-O-054": {
+      "classification": "state-rotation",
+      "title": "HOLD → ACTIVE on posture recovery",
+      "steps": [],
+      "precondition": {
+        "wallet_state": "HOLD"
+      }
+    },
+    "TC-O-055": {
+      "classification": "state-rotation",
+      "title": "Any → SETTLING on exit trigger",
+      "steps": [],
+      "known_bugs": [
+        "D-04"
+      ],
+      "precondition": {
+        "wallet_state": "SETTLING"
+      }
+    },
+    "TC-O-056": {
+      "classification": "state-rotation",
+      "title": "SETTLING → CLOSED on exit completion",
+      "steps": [],
+      "known_bugs": [
+        "D-04",
+        "B-07"
+      ],
+      "precondition": {
+        "wallet_state": "CLOSED"
+      }
+    },
+    "TC-O-057": {
+      "classification": "bug-blocked",
+      "title": "BASE_PAYOUT credit in ledger after event",
+      "steps": [],
+      "known_bugs": [
+        "D-09"
+      ],
+      "notes": "No event path — no /events/connection-credit-issued handler on payment-settlement. SQL-only or wait for backend.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-058": {
+      "classification": "standard",
+      "title": "CARRY_FEE debit in ledger",
+      "steps": [
+        "carry_fee_100"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-059": {
+      "classification": "state-rotation",
+      "title": "Posture → FROZEN triggers state update",
+      "steps": [],
+      "precondition": {
+        "wallet_state": "FROZEN"
+      }
+    },
+    "TC-O-060": {
+      "classification": "standard",
+      "title": "WITHDRAWAL_COMPLETED surfaces",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "notes": "Execute withdrawal in app.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-061": {
+      "classification": "standard",
+      "title": "WITHDRAWAL_FAILED surfaces",
+      "steps": [
+        "add_bank_hdfc",
+        "credit_500"
+      ],
+      "notes": "Requires bank simulator returning FAILED.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-062": {
+      "classification": "standard",
+      "title": "DEVICE_RETURN_CREDIT in deposit",
+      "steps": [],
+      "notes": "Requires full device lifecycle — deferred until netbox seeder is re-enabled.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-O-063": {
+      "classification": "ui-only",
+      "title": "App has zero business logic",
+      "notes": "Architecture audit — no seeding."
+    },
+    "TC-O-064": {
+      "classification": "ui-only",
+      "title": "Amounts are server-formatted",
+      "notes": "Architecture audit."
+    },
+    "TC-O-065": {
+      "classification": "ui-only",
+      "title": "Ledger order is server-determined",
+      "notes": "Architecture audit."
+    },
+    "TC-C-001": {
+      "classification": "ui-only",
+      "title": "Wallet Home loading shimmer"
+    },
+    "TC-C-002": {
+      "classification": "ui-only",
+      "title": "Wallet Home error with retry",
+      "notes": "Requires gateway down or killed. Not seedable from data."
+    },
+    "TC-C-003": {
+      "classification": "ui-only",
+      "title": "Ledger empty state"
+    },
+    "TC-C-004": {
+      "classification": "ui-only",
+      "title": "Ledger loading shimmer"
+    },
+    "TC-C-005": {
+      "classification": "ui-only",
+      "title": "Deposit loading shimmer"
+    },
+    "TC-C-006": {
+      "classification": "ui-only",
+      "title": "Bank Account loading shimmer"
+    },
+    "TC-C-007": {
+      "classification": "ui-only",
+      "title": "Navigate Home → Ledger via View All"
+    },
+    "TC-C-008": {
+      "classification": "ui-only",
+      "title": "Navigate Home → Deposit Detail"
+    },
+    "TC-C-009": {
+      "classification": "ui-only",
+      "title": "Navigate Home → Bank Account"
+    },
+    "TC-C-010": {
+      "classification": "ui-only",
+      "title": "Navigate Home → Withdraw flow"
+    },
+    "TC-C-011": {
+      "classification": "ui-only",
+      "title": "Navigate Home → Transfer flow"
+    },
+    "TC-C-012": {
+      "classification": "standard",
+      "title": "Navigate Bank → Add Bank flow",
+      "steps": [
+        "deactivate_bank"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-013": {
+      "classification": "standard",
+      "title": "Navigate Bank → Deactivate sheet",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-014": {
+      "classification": "ui-only",
+      "title": "Withdraw quick amount buttons"
+    },
+    "TC-C-015": {
+      "classification": "ui-only",
+      "title": "Withdraw confirm shows balance-after"
+    },
+    "TC-C-016": {
+      "classification": "ui-only",
+      "title": "Withdraw cancel from confirm"
+    },
+    "TC-C-017": {
+      "classification": "ui-only",
+      "title": "Withdraw success auto-return 3s"
+    },
+    "TC-C-018": {
+      "classification": "ui-only",
+      "title": "Withdraw success manual return"
+    },
+    "TC-C-019": {
+      "classification": "ui-only",
+      "title": "Withdraw failure shows error + re-displays input"
+    },
+    "TC-C-020": {
+      "classification": "ui-only",
+      "title": "Withdraw back from success refreshes home"
+    },
+    "TC-C-021": {
+      "classification": "ui-only",
+      "title": "Transfer quick amount buttons"
+    },
+    "TC-C-022": {
+      "classification": "ui-only",
+      "title": "Transfer confirm shows both balances"
+    },
+    "TC-C-023": {
+      "classification": "ui-only",
+      "title": "Transfer success auto-return 3s"
+    },
+    "TC-C-024": {
+      "classification": "ui-only",
+      "title": "Transfer info block explains one-way"
+    },
+    "TC-C-025": {
+      "classification": "ui-only",
+      "title": "Add Bank all fields required"
+    },
+    "TC-C-026": {
+      "classification": "ui-only",
+      "title": "Add Bank IFSC auto-uppercase"
+    },
+    "TC-C-027": {
+      "classification": "ui-only",
+      "title": "Add Bank confirm penny drop message"
+    },
+    "TC-C-028": {
+      "classification": "standard",
+      "title": "Add Bank success message differs replace vs first",
+      "steps": [
+        "deactivate_bank"
+      ],
+      "notes": "First add shows 'Ab withdraw'; second (replace) shows 'Purana hata diya'.",
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-029": {
+      "classification": "standard",
+      "title": "Deactivate warning block visible",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-030": {
+      "classification": "standard",
+      "title": "Deactivate cancel dismisses",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-031": {
+      "classification": "standard",
+      "title": "Deactivate success toast + refresh",
+      "steps": [
+        "add_bank_hdfc"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-032": {
+      "classification": "standard",
+      "title": "Ledger expand/collapse single selection",
+      "steps": [
+        "credit_500",
+        "carry_fee_100"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-033": {
+      "classification": "bug-blocked",
+      "title": "Ledger Load More button",
+      "steps": [
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500",
+        "credit_500",
+        "carry_fee_100",
+        "credit_500"
+      ],
+      "known_bugs": [
+        "B-04"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-034": {
+      "classification": "bug-blocked",
+      "title": "Ledger filter resets pagination",
+      "steps": [],
+      "known_bugs": [
+        "B-05"
+      ]
+    },
+    "TC-C-035": {
+      "classification": "state-rotation",
+      "title": "CLOSED shows exit_financial_status",
+      "steps": [],
+      "known_bugs": [
+        "B-07"
+      ],
+      "precondition": {
+        "wallet_state": "CLOSED"
+      }
+    },
+    "TC-C-036": {
+      "classification": "state-rotation",
+      "title": "SETTLING/CLOSED hides secondary sections",
+      "steps": [],
+      "precondition": {
+        "wallet_state": "SETTLING"
+      }
+    },
+    "TC-C-037": {
+      "classification": "ui-only",
+      "title": "Toast messages appear and auto-dismiss"
+    },
+    "TC-C-038": {
+      "classification": "standard",
+      "title": "Deposit Top Up CTA when eligible",
+      "steps": [
+        "credit_500"
+      ],
+      "precondition": {
+        "wallet_state": "ACTIVE"
+      }
+    },
+    "TC-C-039": {
+      "classification": "state-rotation",
+      "title": "Deposit Top Up hidden when not ACTIVE",
+      "steps": [],
+      "precondition": {
+        "wallet_state": "HOLD"
+      }
+    },
+    "TC-C-040": {
+      "classification": "ui-only",
+      "title": "Debug panel scenario selectors",
+      "notes": "Debug panel toggles UI scenarios — no real backend state mutation."
+    },
+    "TC-C-041": {
+      "classification": "ui-only",
+      "title": "Debug panel event triggers",
+      "notes": "Debug panel — no real event fire."
+    },
+    "TC-C-042": {
+      "classification": "ui-only",
+      "title": "Recent activity row tap — does nothing",
+      "notes": "Stub element (B-14)."
+    },
+    "TC-C-043": {
+      "classification": "ui-only",
+      "title": "Cycle Details CTA — does nothing",
+      "notes": "Stub element (B-13)."
+    },
+    "TC-C-044": {
+      "classification": "ui-only",
+      "title": "Withdraw help link — looks clickable, no action",
+      "notes": "Stub element (B-15)."
+    },
+    "TC-C-045": {
+      "classification": "ui-only",
+      "title": "Add Bank help link — looks clickable, no action",
+      "notes": "Stub element (B-16)."
+    },
+    "TC-C-046": {
+      "classification": "ui-only",
+      "title": "Transfer back from SUCCESS refreshes home + deposit"
+    },
+    "TC-C-047": {
+      "classification": "ui-only",
+      "title": "Ledger error state with retry"
+    },
+    "TC-C-048": {
+      "classification": "ui-only",
+      "title": "Deposit error state with retry"
+    },
+    "TC-C-049": {
+      "classification": "ui-only",
+      "title": "Bank Account error state with retry"
+    }
   }
 }
